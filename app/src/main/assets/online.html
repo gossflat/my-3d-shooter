@@ -99,7 +99,7 @@ p{font-size:13px;color:#cfe8d8;margin-bottom:6px;max-width:360px}
 <script>
 window.onerror=function(m,s,l,c){var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent+='ERR: '+m+' @'+l+':'+c+'\n';}};
 </script>
-<script src="three.min.js"></script>
+<script src="characters.js"></script><script src="three.min.js"></script>
 <script>
 var LM=function(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0})};
 var BM=function(c,op){return new THREE.MeshBasicMaterial({color:c,transparent:op!==undefined,opacity:op===undefined?1:op})};
@@ -1080,6 +1080,34 @@ requestAnimationFrame(loop);
     wasAlive=myAlive;
   },120);
 })();
+</script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+  if(window.CHARS && typeof CHARS!=='undefined'){
+    try{CHARS=window.CHARS;}catch(e){}
+  }
+  if(window.createCharacterDetail){
+    window.createCharacter=function(idx){return window.createCharacterDetail(idx);};
+    if(typeof createCharacter!=='undefined'){
+      try{createCharacter=window.createCharacterDetail;}catch(e){}
+    }
+    if(typeof buildCharGrid==='function')buildCharGrid();
+    if(typeof localCharMesh!=='undefined'&&localCharMesh){
+      var _oldX=localCharMesh.position.x,_oldY=localCharMesh.position.y,_oldZ=localCharMesh.position.z;
+      S.remove(localCharMesh);
+      localCharMesh=window.createCharacterDetail(myChar);
+      localCharMesh.position.set(_oldX,_oldY,_oldZ);
+      S.add(localCharMesh);
+    }
+    if(typeof remoteCharMesh!=='undefined'&&remoteCharMesh){
+      var _rx=remoteCharMesh.position.x,_ry=remoteCharMesh.position.y,_rz=remoteCharMesh.position.z;
+      S.remove(remoteCharMesh);
+      remoteCharMesh=window.createCharacterDetail(remoteChar);
+      remoteCharMesh.position.set(_rx,_ry,_rz);
+      S.add(remoteCharMesh);
+    }
+  }
+});
 </script>
 </body>
 </html>

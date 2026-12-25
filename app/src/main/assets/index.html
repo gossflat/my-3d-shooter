@@ -117,7 +117,7 @@ button.blue{background:linear-gradient(180deg,#6bc2ff,#2f8fe0);color:#062440;box
     <div class="acc-grid" id="accGrid"></div>
   </div>
 </div>
-<script src="three.min.js"></script>
+<script src="characters.js"></script><script src="three.min.js"></script>
 <script>
 window.onerror=function(m){document.getElementById('err').textContent='Ошибка: '+m};
 var act=false,paused=false,sc=0,pp=0,spd=15,lane=1,px=0,py=0,vy=0,jmp=false,sld=false,stm=0,dist=14,ph=0,lt=0,blinkT=2.5,blinkCur=0;
@@ -947,7 +947,7 @@ function loop(now){
 
     var mult=MULTS[save.multLv-1];
     sc+=spd*dt*2*mult;
-    spd=Math.min(31,15+sc*0.0035);
+    spd=Math.min(24,15+totalDist*0.0011);
     document.getElementById('sc').textContent=Math.floor(sc);
 
     px+=(LX[lane]-px)*Math.min(1,dt*15);
@@ -1369,6 +1369,84 @@ clr();requestAnimationFrame(loop);
     }
   }
   setTimeout(addBtn,200);setTimeout(addBtn,800);
+})();
+</script>
+<div id="singleHeroBar" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0;max-width:360px"></div>
+<script>
+(function(){
+  window._singleHeroMesh=null;
+  function applySingleHero(){
+    try{
+      if(!window.save)return;
+      if(typeof save.heroId==='undefined')save.heroId=-1;
+      var id=parseInt(save.heroId,10);
+      if(id<0){
+        if(typeof B!=='undefined')B.visible=true;
+        if(window._singleHeroMesh){window._singleHeroMesh.visible=false;}
+        return;
+      }
+      if(typeof B!=='undefined')B.visible=false;
+      if(window._singleHeroMesh){
+        if(window._singleHeroMesh.userData.charId!==id){
+          if(typeof S!=='undefined')S.remove(window._singleHeroMesh);
+          window._singleHeroMesh=window.createCharacterDetail(id);
+          if(typeof S!=='undefined')S.add(window._singleHeroMesh);
+        }
+        window._singleHeroMesh.visible=true;
+      }else if(typeof S!=='undefined'){
+        window._singleHeroMesh=window.createCharacterDetail(id);
+        S.add(window._singleHeroMesh);
+      }
+      if(typeof saveGame==='function')saveGame();
+    }catch(e){}
+  }
+
+  function buildSingleBar(){
+    var bar=document.getElementById('singleHeroBar');if(!bar||!window.CHARS)return;
+    bar.innerHTML='';
+    var list=[{id:-1,name:'🍌 Банан',ic:'🍌'}].concat(window.CHARS);
+    list.forEach(function(ch){
+      var b=document.createElement('button');
+      b.type='button';b.className='sbtn'+(parseInt(save.heroId||-1,10)===ch.id?' sel':'');
+      b.innerHTML=ch.ic+' '+ch.name;
+      b.style.fontSize='11px';b.style.padding='6px 8px';
+      function pick(e){
+        if(e)e.preventDefault();
+        save.heroId=ch.id;saveGame();applySingleHero();buildSingleBar();
+      }
+      b.addEventListener('touchstart',pick,{passive:false});
+      b.addEventListener('click',pick);
+      bar.appendChild(b);
+    });
+  }
+
+  function initSingleHero(){
+    var st=document.getElementById('st');if(!st)return;
+    var bar=document.getElementById('singleHeroBar');
+    if(!bar){
+      bar=document.createElement('div');bar.id='singleHeroBar';
+      bar.style.cssText='display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0;max-width:360px';
+      var mr=document.getElementById('modeRow');
+      if(mr&&mr.parentNode===st)st.insertBefore(bar,mr);else st.appendChild(bar);
+    }
+    buildSingleBar();applySingleHero();
+  }
+  setTimeout(initSingleHero,400);
+
+  // синхронизация позиции и анимации выбранного героя с бананом
+  var origLoop=window.requestAnimationFrame;
+  setInterval(function(){
+    if(!window._singleHeroMesh||typeof B==='undefined')return;
+    if(!B.visible){
+      window._singleHeroMesh.position.copy(B.position);
+      window._singleHeroMesh.rotation.copy(B.rotation);
+      window._singleHeroMesh.rotation.y=Math.PI;
+      var sc=B.scale.x*0.92;
+      window._singleHeroMesh.scale.set(sc,sc,sc);
+      var legs=window._singleHeroMesh.userData.legs;
+      if(legs){legs[0].rotation.x=Math.sin(performance.now()*0.012)*0.8;legs[1].rotation.x=-Math.sin(performance.now()*0.012)*0.8;}
+    }
+  },16);
 })();
 </script>
 </body>
