@@ -258,86 +258,69 @@ function createCharacter(idx){
 
   var mSkin=LM(skin),mShirt=LM(shirt),mPants=LM(pants),mShoe=LM(shoe),mHair=LM(hair);
   var legs=[];
-  [-0.12,0.12].forEach(function(x){
+  [-0.13,0.13].forEach(function(x){
     var lg=new THREE.Group();
-    var leg=capsule(0.075,0.42,mPants);leg.position.y=0.32;lg.add(leg);
-    var sh=new THREE.Mesh(new THREE.SphereGeometry(0.09,7,6),mShoe);sh.scale.set(1.1,0.7,1.5);sh.position.set(0,0.06,0.04);lg.add(sh);
+    var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.07,0.42,8),mPants);leg.position.y=0.32;lg.add(leg);
+    var sh=new THREE.Mesh(new THREE.SphereGeometry(0.095,8,6),mShoe);sh.scale.set(1.1,0.7,1.5);sh.position.set(0,0.06,0.04);lg.add(sh);
     lg.position.set(x,0,0);g.add(lg);legs.push(lg);
   });
 
-  // Торс округлый
-  var torso=new THREE.Mesh(new THREE.SphereGeometry(0.26,9,8),mShirt);
-  torso.scale.set(1.0,1.35,0.75);torso.position.y=0.96;g.add(torso);
-  // Рубашка и галстук у костюмов
+  var torso=new THREE.Mesh(new THREE.SphereGeometry(0.27,10,9),mShirt);
+  torso.scale.set(1.0,1.45,0.8);torso.position.y=0.98;g.add(torso);
+  // Детали одежды
   if(idx===4||idx===6||idx===7){
-    var shF=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.36,0.05),LM(0xffffff));shF.position.set(0,1.02,0.17);g.add(shF);
+    var shF=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.36,0.06),LM(0xffffff));shF.position.set(0,1.04,0.19);g.add(shF);
     var tieCol=idx===7?0xd92525:(idx===4?0x1b5ec7:0x222c44);
-    var tie=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.32,0.06),LM(tieCol));tie.position.set(0,0.98,0.20);g.add(tie);
-    var tieBack=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.25,0.05),LM(tieCol));tieBack.position.set(0,1.0,-0.18);g.add(tieBack);
+    var tie=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.32,0.07),LM(tieCol));tie.position.set(0,1.0,0.22);g.add(tie);
+    var tieBack=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.26,0.06),LM(tieCol));tieBack.position.set(0,1.02,-0.20);g.add(tieBack);
   }
-  if(idx===0){ // Худи-капюшон сзади
-    var hood=new THREE.Mesh(new THREE.SphereGeometry(0.18,7,6),LM(0x1b5e20));hood.scale.set(1.2,0.8,0.7);hood.position.set(0,1.18,-0.16);g.add(hood);
-  }
-  if(idx===8){ // Рюкзак Доры
-    var bag=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.36,0.18),LM(0x6a4cff));bag.position.set(0,0.98,-0.22);g.add(bag);
-    var pock=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.16,0.06),LM(0xffd166));pock.position.set(0,0.90,-0.32);g.add(pock);
-  }
+  if(idx===0){var hood=new THREE.Mesh(new THREE.SphereGeometry(0.19,8,7),LM(0x1b5e20));hood.scale.set(1.2,0.85,0.75);hood.position.set(0,1.22,-0.17);g.add(hood);}
+  if(idx===8){var bag=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.38,0.19),LM(0x6a4cff));bag.position.set(0,1.0,-0.24);g.add(bag);}
 
-  // Руки с кулаками/перчатками
   var arms=[];
   [-1,1].forEach(function(s){
     var ag=new THREE.Group();
-    var arm=capsule(0.055,0.36,LM(idx===5?skin:shirt));arm.position.y=-0.20;ag.add(arm);
-    var hand=new THREE.Mesh(new THREE.SphereGeometry(0.065,6,6),mSkin);hand.position.y=-0.42;ag.add(hand);
-    if(idx===1){var gl=new THREE.Mesh(new THREE.SphereGeometry(0.12,7,7),LM(0xd92525));gl.position.y=-0.48;ag.add(gl);}
-    ag.position.set(s*0.30,1.16,0);ag.rotation.z=s*0.15;g.add(ag);arms.push(ag);
+    var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.055,0.38,8),LM(idx===5?skin:shirt));arm.position.y=-0.21;ag.add(arm);
+    var hand=new THREE.Mesh(new THREE.SphereGeometry(0.07,7,7),mSkin);hand.position.y=-0.44;ag.add(hand);
+    if(idx===1){var gl=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,8),LM(0xd92525));gl.position.y=-0.5;ag.add(gl);}
+    ag.position.set(s*0.32,1.18,0);ag.rotation.z=s*0.12;g.add(ag);arms.push(ag);
   });
 
-  // Голова
-  var head=new THREE.Group();head.position.y=1.50;g.add(head);
-  var skull=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,9),mSkin);head.add(skull);
-  // Волосы/шапки
-  if(idx===2){ // Мейби Бейби: хохолок и соска
-    var curl=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.022,5,8),mHair);curl.position.set(0,0.28,0);head.add(curl);
-    var pac=new THREE.Mesh(new THREE.SphereGeometry(0.055,6,6),LM(0xffd166));pac.position.set(0,-0.09,0.24);head.add(pac);
-  }else if(idx===0){ // Мадкид: кепка и маска
-    var cap=new THREE.Mesh(new THREE.SphereGeometry(0.25,9,6,0,Math.PI*2,0,Math.PI*0.5),LM(0x1c221e));cap.position.y=0.07;head.add(cap);
-    var vis=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.04,0.22),LM(0x1c221e));vis.position.set(0,0.06,0.22);head.add(vis);
-    var mask=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.10,0.06),LM(0x111111));mask.position.set(0,-0.06,0.22);head.add(mask);
-  }else if(idx===3){ // Кадыров: борода и кепка
-    var beard=new THREE.Mesh(new THREE.SphereGeometry(0.16,7,6),LM(0x1f1610));beard.scale.set(1.1,0.75,0.8);beard.position.set(0,-0.14,0.14);head.add(beard);
-    var cap2=new THREE.Mesh(new THREE.SphereGeometry(0.25,8,6,0,Math.PI*2,0,Math.PI*0.45),LM(0x263b2a));cap2.position.y=0.06;head.add(cap2);
+  var head=new THREE.Group();head.position.y=1.52;g.add(head);
+  var skull=new THREE.Mesh(new THREE.SphereGeometry(0.25,12,10),mSkin);head.add(skull);
+  // Причёски и головные уборы
+  if(idx===2){
+    var curl=new THREE.Mesh(new THREE.TorusGeometry(0.07,0.025,6,10),mHair);curl.position.set(0,0.3,0);head.add(curl);
+    var pac=new THREE.Mesh(new THREE.SphereGeometry(0.06,7,7),LM(0xffd166));pac.position.set(0,-0.1,0.26);head.add(pac);
+  }else if(idx===0){
+    var cap=new THREE.Mesh(new THREE.SphereGeometry(0.26,10,7,0,Math.PI*2,0,Math.PI*0.5),LM(0x1c221e));cap.position.y=0.08;head.add(cap);
+    var vis=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.045,0.24),LM(0x1c221e));vis.position.set(0,0.07,0.24);head.add(vis);
+    var mask=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.11,0.07),LM(0x111111));mask.position.set(0,-0.07,0.24);head.add(mask);
+  }else if(idx===3){
+    var beard=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,7),LM(0x1f1610));beard.scale.set(1.15,0.8,0.85);beard.position.set(0,-0.15,0.15);head.add(beard);
+    var cap2=new THREE.Mesh(new THREE.SphereGeometry(0.26,9,7,0,Math.PI*2,0,Math.PI*0.45),LM(0x263b2a));cap2.position.y=0.07;head.add(cap2);
+  }else if(idx===1){
+    var hairM=new THREE.Mesh(new THREE.SphereGeometry(0.265,10,8,0,Math.PI*2,0,Math.PI*0.55),mHair);hairM.position.y=0.03;head.add(hairM);
+    var pony=new THREE.Mesh(new THREE.SphereGeometry(0.12,7,7),LM(0x1f1510));pony.scale.set(0.8,1.5,0.8);pony.position.set(0,0.05,-0.28);head.add(pony);
+  }else if(idx===5){
+    var hairM2=new THREE.Mesh(new THREE.SphereGeometry(0.265,10,8,0,Math.PI*2,0,Math.PI*0.55),mHair);hairM2.position.y=0.03;head.add(hairM2);
+    var stub=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.09,0.09),LM(0x4a3828));stub.position.set(0,-0.13,0.21);head.add(stub);
+  }else if(idx===7){
+    var swoop=new THREE.Mesh(new THREE.SphereGeometry(0.24,9,7),mHair);swoop.scale.set(1.2,0.6,1.05);swoop.position.set(0.04,0.18,0.04);head.add(swoop);
+  }else if(idx===8){
+    [-1,1].forEach(function(s){var bob=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,7),mHair);bob.scale.set(0.75,1.7,1.05);bob.position.set(s*0.24,-0.02,0);head.add(bob);});
+    var bang=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.11,0.11),mHair);bang.position.set(0,0.13,0.20);head.add(bang);
   }else{
-    var hairM=new THREE.Mesh(new THREE.SphereGeometry(0.255,9,7,0,Math.PI*2,0,Math.PI*0.55),mHair);hairM.position.y=0.03;head.add(hairM);
+    var hairM3=new THREE.Mesh(new THREE.SphereGeometry(0.265,10,8,0,Math.PI*2,0,Math.PI*0.55),mHair);hairM3.position.y=0.03;head.add(hairM3);
   }
-  if(idx===1){ // Хвостик Мии
-    var pony=new THREE.Mesh(new THREE.SphereGeometry(0.11,6,6),LM(0x1f1510));pony.scale.set(0.8,1.4,0.8);pony.position.set(0,0.04,-0.26);head.add(pony);
-  }
-  if(idx===5){ // Щетина Зеленского
-    var stub=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.08,0.08),LM(0x4a3828));stub.position.set(0,-0.12,0.19);head.add(stub);
-  }
-  if(idx===7){ // Зачёс Трампа
-    var swoop=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),mHair);swoop.scale.set(1.15,0.55,1.0);swoop.position.set(0.03,0.16,0.04);head.add(swoop);
-  }
-  if(idx===8){ // Каре Доры
-    [-1,1].forEach(function(s){
-      var bob=new THREE.Mesh(new THREE.SphereGeometry(0.14,7,6),mHair);bob.scale.set(0.7,1.6,1.0);bob.position.set(s*0.22,-0.02,0);head.add(bob);
-    });
-    var bang=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.10,0.10),mHair);bang.position.set(0,0.12,0.19);head.add(bang);
-  }
-  // Глаза (видны спереди/сбоку)
-  [-0.085,0.085].forEach(function(x){
-    var e=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,6),BM(0xffffff));e.position.set(x,0.02,0.21);head.add(e);
-    var p=new THREE.Mesh(new THREE.SphereGeometry(0.024,5,5),BM(0x111111));p.position.set(x,0.02,0.245);head.add(p);
+  [-0.09,0.09].forEach(function(x){
+    var e=new THREE.Mesh(new THREE.SphereGeometry(0.05,7,7),BM(0xffffff));e.position.set(x,0.02,0.22);head.add(e);
+    var p=new THREE.Mesh(new THREE.SphereGeometry(0.026,6,6),BM(0x111111));p.position.set(x,0.02,0.26);head.add(p);
   });
 
   g.userData.legs=legs;g.userData.arms=arms;g.userData.charId=idx;
   return g;
 }
-
-// Какашки и препятствия
-var geoP1=new THREE.SphereGeometry(0.26,7,6),geoP2=new THREE.TorusGeometry(0.16,0.08,5,10);
-var matPoop=LM(0x6b3915),matPoopD=LM(0x4a250c),mWhite=BM(0xffffff),mBlack=BM(0x111111);
 function mkPoop(){
   var g=new THREE.Group();
   var b1=new THREE.Mesh(geoP1,matPoop);b1.scale.set(1.2,0.55,1.2);b1.position.y=0.14;g.add(b1);
@@ -436,8 +419,8 @@ function showCombo(msg){var el=document.getElementById('combo');if(!el)return;el
 function flashRed(){var f=document.getElementById('flashRed');if(!f)return;f.style.opacity='1';setTimeout(function(){f.style.opacity='0';},180);}
 function updateHUD(){
   var mn=document.getElementById('myName'),on=document.getElementById('opName');
-  if(mn)mn.textContent=CHARS[myChar].name;
-  if(on)on.textContent=CHARS[remoteChar].name;
+  if(mn)mn.textContent=(CHARS[myChar]||CHARS[0]).name;
+  if(on)on.textContent=(CHARS[remoteChar]||CHARS[0]).name;
   var ms=document.getElementById('myScore'),os=document.getElementById('opScore');
   var mp=document.getElementById('myPoop'),op_=document.getElementById('opPoop');
   if(ms)ms.textContent=myScore;if(os)os.textContent=opScore;
@@ -496,23 +479,29 @@ function syncObs(list){
 
 // Честный спавн: всегда есть проход
 function spawnRowHost(z){
-  var rnd=Math.floor(Math.random()*5);
+  var rnd=Math.floor(Math.random()*6);
   var blocked=[];
   if(rnd===0){
     var l=Math.floor(Math.random()*3);blocked.push(l);
     obsNet.push([Math.floor(Math.random()*1e6),l,z,'bin']);
   }else if(rnd===1){
+    // два бака, одна полоса свободна — ок
     var free=Math.floor(Math.random()*3);
     for(var l2=0;l2<3;l2++)if(l2!==free){blocked.push(l2);obsNet.push([Math.floor(Math.random()*1e6),l2,z,'bin']);}
   }else if(rnd===2){
+    // низкая решётка на всех полосах — прыжок
     for(var l3=0;l3<3;l3++)obsNet.push([Math.floor(Math.random()*1e6),l3,z,'low']);
   }else if(rnd===3){
+    // верхняя труба на всех — подкат
     for(var l4=0;l4<3;l4++)obsNet.push([Math.floor(Math.random()*1e6),l4,z,'high']);
-  }else{
+  }else if(rnd===4){
+    // бак + труба, но без полного перекрытия
     var bl=Math.floor(Math.random()*3),hl=(bl+1+Math.floor(Math.random()*2))%3;
     blocked.push(bl);
     obsNet.push([Math.floor(Math.random()*1e6),bl,z,'bin']);
-    obsNet.push([Math.floor(Math.random()*1e6),hl,z-8,'high']);
+    obsNet.push([Math.floor(Math.random()*1e6),hl,z-10,'high']);
+  }else{
+    // только какашки, без препятствий
   }
   // Какашки в свободных полосах
   var freeLanes=[0,1,2].filter(function(x){return blocked.indexOf(x)<0;});
@@ -739,7 +728,7 @@ function loop(now){
   streamTex.offset.y-=dt*(gameActive&&!paused?1.8:0.3);
 
   if(gameActive&&raceRunning&&!paused){
-    spd=Math.min(31,15+totalDist*0.0028);
+    spd=Math.min(26,15+totalDist*0.0012);
     var curSpd=(matchMode==='survive')?spd*1.07:spd;
     if(!myAlive)curSpd*=0.0;
     totalDist+=curSpd*dt;
@@ -778,7 +767,7 @@ function loop(now){
     if(netRole==='host'){
       while(totalDist>=spawnNextDist){
         spawnRowHost(-84);
-        spawnNextDist+=13;
+        spawnNextDist+=18;
       }
       spawnNextDist-=moved;
     }
@@ -911,6 +900,142 @@ localCharMesh=createCharacter(myChar);S.add(localCharMesh);
 remoteCharMesh=createCharacter(remoteChar);S.add(remoteCharMesh);
 C.position.set(-2.2,4.1,7.6);C.lookAt(0.4,1.35,-8.5);
 requestAnimationFrame(loop);
+</script>
+<script>
+(function(){
+  var lobbyReady=false;
+  window._lobbyReady=false;
+
+  function showLobby(){
+    document.getElementById('waitOv').classList.add('hide');
+    document.getElementById('menu').classList.add('hide');
+    var lo=document.getElementById('lobbyOv');
+    if(!lo){
+      lo=document.createElement('div');lo.id='lobbyOv';lo.className='ov';
+      lo.innerHTML='<h1>ЛОББИ</h1>'+
+        '<p id="lobbyMode">Режим: ...</p>'+
+        '<p id="lobbyBet">Ставка: ...</p>'+
+        '<div id="lobbyChars" style="display:flex;gap:20px;margin:12px 0"><div>Вы: <b id="lobbyMy">-</b></div><div>Соперник: <b id="lobbyOp">-</b></div></div>'+
+        '<button class="btn green" id="lobbyReadyBtn" type="button">✅ Я ГОТОВ</button>'+
+        '<div id="lobbyStatus" style="color:#FFE135;margin-top:8px;font-size:13px"></div>';
+      document.body.appendChild(lo);
+      document.getElementById('lobbyReadyBtn').addEventListener('touchstart',function(e){e.preventDefault();sendReady();},{passive:false});
+      document.getElementById('lobbyReadyBtn').addEventListener('click',function(e){e.preventDefault();sendReady();});
+    }
+    lo.classList.remove('hide');
+    document.getElementById('lobbyMode').textContent='Режим: '+(matchMode==='time'?'60 СЕК':'ДО СМЕРТИ');
+    document.getElementById('lobbyBet').textContent='Ставка: '+matchBet+' 💩';
+    document.getElementById('lobbyMy').textContent=(CHARS[myChar]||CHARS[0]).name;
+    document.getElementById('lobbyOp').textContent=(CHARS[remoteChar]||CHARS[0]).name;
+    document.getElementById('lobbyStatus').textContent='';
+    window._lobbyReady=false;
+  }
+
+  function sendReady(){
+    if(window._lobbyReady)return;
+    window._lobbyReady=true;
+    document.getElementById('lobbyReadyBtn').textContent='ОЖИДАНИЕ...';
+    document.getElementById('lobbyStatus').textContent='Вы готовы. Ждём соперника...';
+    sendNet({t:'ready'});
+    if(netRole==='host'&&opReady){
+      startRaceAfterLobby();
+    }
+  }
+
+  var opReady=false;
+  var _origOnNetMessage=window.onNetMessage;
+  window.onNetMessage=function(str){
+    var m;try{m=JSON.parse(str);}catch(e){return;}
+    if(m.t==='ready'){
+      opReady=true;
+      if(netRole==='host'&&window._lobbyReady){
+        startRaceAfterLobby();
+      }else{
+        document.getElementById('lobbyStatus').textContent='Соперник готов!';
+      }
+      return;
+    }
+    if(m.t==='start'){
+      document.getElementById('lobbyOv')?.classList.add('hide');
+      beginClientMatch();
+      return;
+    }
+    if(_origOnNetMessage)_origOnNetMessage(str);
+  };
+
+  function startRaceAfterLobby(){
+    document.getElementById('lobbyOv')?.classList.add('hide');
+    sendNet({t:'start'});
+    startRace(true);
+  }
+
+  // Перехватываем onNetConnected, чтобы показать лобби вместо старта
+  var _origConnected=window.onNetConnected;
+  window.onNetConnected=function(role){
+    netRole=role;connected=true;
+    document.getElementById('waitOv').classList.add('hide');
+    showLobby();
+  };
+})();
+</script>
+<script>
+(function(){
+  var audio=new Audio();
+  var tracks=['track1.mp3','track2.mp3','track3.mp3','track4.mp3','track5.mp3','track6.mp3','track7.mp3','track8.mp3','track9.mp3','track10.mp3','track11.mp3','track12.mp3','track13.mp3','track14.mp3'];
+  var cur=0;
+  audio.volume=0.35;
+  audio.addEventListener('ended',function(){cur=(cur+1)%tracks.length;audio.src=tracks[cur];audio.play().catch(function(){});});
+  window.startOnlineMusic=function(){
+    try{audio.src=tracks[cur];audio.play().catch(function(){});}catch(e){}
+  };
+  window.stopOnlineMusic=function(){try{audio.pause();}catch(e){}};
+  // Запуск при старте забега
+  var _origStart=window.startRace;
+  window.startRace=function(){
+    if(_origStart)_origStart.apply(this,arguments);
+    window.startOnlineMusic();
+  };
+  // Остановка при выходе в меню
+  var _origExit=window.exitToMenu;
+  window.exitToMenu=function(e){
+    window.stopOnlineMusic();
+    if(_origExit)_origExit(e);
+  };
+})();
+</script>
+<script>
+(function(){
+  var previewRenderer,previewScene,previewCamera,previewChar;
+  function initPreview(){
+    if(previewRenderer)return;
+    var canvas=document.createElement('canvas');canvas.width=180;canvas.height=180;
+    canvas.style.cssText='display:block;margin:8px auto;border-radius:16px;background:#12261d;border:2px solid rgba(140,220,170,0.3)';
+    var grid=document.getElementById('charGrid');
+    if(grid)grid.parentNode.insertBefore(canvas,grid);
+    previewRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+    previewRenderer.setPixelRatio(1);
+    previewRenderer.setSize(180,180,false);
+    previewScene=new THREE.Scene();
+    previewCamera=new THREE.PerspectiveCamera(38,1,0.1,10);
+    previewCamera.position.set(0,1.3,3.2);
+    previewCamera.lookAt(0,1.0,0);
+    previewScene.add(new THREE.HemisphereLight(0xffffff,0x264438,1.2));
+    var dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(2,4,3);previewScene.add(dl);
+    previewChar=createCharacter(myChar);previewScene.add(previewChar);
+    function loop(){
+      requestAnimationFrame(loop);
+      if(previewChar){previewChar.rotation.y+=0.01;}
+      previewRenderer.render(previewScene,previewCamera);
+    }
+    loop();
+  }
+  var _origSelect=window.selectChar;
+  window.selectChar=function(id){
+    if(_origSelect)_origSelect(id);
+    if(previewChar){previewScene.remove(previewChar);previewChar=createCharacter(id);previewScene.add(previewChar);}
+  };
+  setTimeout(initPreview,300);
+})();
 </script>
 </body>
 </html>

@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
                 udpDiscover = sock;
                 byte[] data = DISCOVER_MSG.getBytes("UTF-8");
                 List<InetAddress> targets = getBroadcastTargets();
-                long end = System.currentTimeMillis() + 6500;
+                long end = System.currentTimeMillis() + 10000;
                 while (discovering && System.currentTimeMillis() < end) {
                     for (InetAddress addr : targets) {
                         try {

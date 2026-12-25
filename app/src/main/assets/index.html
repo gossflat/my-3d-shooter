@@ -105,7 +105,7 @@ button.blue{background:linear-gradient(180deg,#6bc2ff,#2f8fe0);color:#062440;box
     </div>
   </div>
   <div class="shop-card">
-    <h3>🎁 Ящик с аксессуарами (35 💩)</h3>
+    <h3>🎁 Ящик с аксессуарами (100 💩)</h3>
     <div class="shop-row">
       <div style="font-size:12px;color:#cde8d8">Случайный аксессуар для банана</div>
       <button class="shop-btn" id="crateBtn" type="button" ontouchstart="openCrate(event);return false" onclick="openCrate(event)">Открыть 🎁</button>
@@ -129,7 +129,7 @@ var SAVE_KEY='banana_sewer_v12';
 var save={bank:0,best:0,multLv:1,owned:['none'],equipped:'none',muted:false,trackIdx:0};
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);Object.assign(save,p);}}catch(e){}
 if(!save.owned||!save.owned.length)save.owned=['none'];
-var MULTS=[1,2,3,4,5],MULT_COSTS=[0,60,180,450,1000];
+var MULTS=[1,2,3,4,5],MULT_COSTS=[0,150,450,1200,3000];
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 
 var ACC_DEFS=[
@@ -734,7 +734,7 @@ function refreshUILabels(){
     if(nm)nm.textContent='След: x'+MULTS[save.multLv]+' за '+cost+' 💩';
     if(bm){bm.disabled=save.bank<cost;bm.textContent='Улучшить ('+cost+'💩)';}
   }
-  var cb=document.getElementById('crateBtn');if(cb)cb.disabled=save.bank<35;
+  var cb=document.getElementById('crateBtn');if(cb)cb.disabled=save.bank<100;
   renderAccGrid();
 }
 function renderAccGrid(){
@@ -772,12 +772,12 @@ window.buyMultiplier=function(e){
 };
 window.openCrate=function(e){
   if(e)e.preventDefault();
-  if(save.bank<35){tone(160,90,0.15,'sawtooth',0.12);return;}
-  save.bank-=35;
+  if(save.bank<100){tone(160,90,0.15,'sawtooth',0.12);return;}
+  save.bank-=100;
   var locked=ACC_DEFS.filter(function(a){return a.id!=='none'&&save.owned.indexOf(a.id)<0;});
   var msgEl=document.getElementById('crateMsg');
   if(locked.length===0){
-    save.bank+=15;
+    save.bank+=40;
     if(msgEl)msgEl.textContent='Все аксессуары уже есть! Возврат +15 💩';
     saveGame();refreshUILabels();return;
   }
@@ -1223,7 +1223,7 @@ clr();requestAnimationFrame(loop);
   // Анимация открытия кейса
   window.openCrate=function(e){
     if(e)e.preventDefault();
-    if(!window.save || save.bank<35){
+    if(!window.save || save.bank<100){
       if(typeof tone==='function')tone(160,90,0.15,'sawtooth',0.12);
       return;
     }
@@ -1232,10 +1232,10 @@ clr();requestAnimationFrame(loop);
     if(btn)btn.disabled=true;
     if(msgEl)msgEl.innerHTML='<div style="font-size:36px;animation:crateShake 0.18s infinite">🎁</div>';
     setTimeout(function(){
-      save.bank-=35;
+      save.bank-=100;
       var locked=ACC_DEFS.filter(function(a){return a.id!=='none'&&save.owned.indexOf(a.id)<0;});
       if(locked.length===0){
-        save.bank+=15;
+        save.bank+=40;
         if(msgEl)msgEl.innerHTML='<span style="display:inline-block;animation:popIn 0.35s;color:#7CFF8A;font-weight:900">Все аксессуары есть! +15 💩</span>';
         if(typeof saveGame==='function')saveGame();
         if(typeof refreshUILabels==='function')refreshUILabels();
@@ -1300,12 +1300,12 @@ clr();requestAnimationFrame(loop);
   var ov=document.getElementById('rouletteOv'),strip=document.getElementById('rStrip'),res=document.getElementById('rResult'),rbtn=document.getElementById('rBtn'),rtitle=document.getElementById('rTitle');
   window.openCrate=function(e){
     if(e)e.preventDefault();
-    if(!window.save||save.bank<35){if(typeof tone==='function')tone(160,90,0.15,'sawtooth',0.12);return;}
-    save.bank-=35;
+    if(!window.save||save.bank<100){if(typeof tone==='function')tone(160,90,0.15,'sawtooth',0.12);return;}
+    save.bank-=100;
     var pool=(typeof ACC_DEFS!=='undefined'?ACC_DEFS:[]).filter(function(a){return a.id!=='cap'&&a.id!=='phones';});
     var locked=pool.filter(function(a){return a.id!=='none'&&save.owned.indexOf(a.id)<0;});
     if(locked.length===0){
-      save.bank+=15;if(typeof saveGame==='function')saveGame();if(typeof refreshUILabels==='function')refreshUILabels();
+      save.bank+=40;if(typeof saveGame==='function')saveGame();if(typeof refreshUILabels==='function')refreshUILabels();
       if(typeof tone==='function')tone(520,660,0.12,'triangle',0.1);
       var cm=document.getElementById('crateMsg');if(cm)cm.textContent='Все аксессуары есть! +15 💩';
       return;
