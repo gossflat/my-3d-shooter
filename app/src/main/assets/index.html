@@ -870,7 +870,7 @@ function spw(){
 function clr(){
   pops.forEach(function(p){S.remove(p);});pops=[];
   obs.forEach(function(o){S.remove(o);});obs=[];
-  lane=1;px=0;py=0;vy=0;jmp=false;sld=false;stm=0;sc=0;pp=0;spd=15;window.gameTimer=60;window.gameTimer=60;dist=14;ph=0;
+  lane=1;px=0;py=0;vy=0;jmp=false;sld=false;stm=0;sc=0;pp=0;spd=15;dist=14;ph=0;
   paused=false;
   document.getElementById('sc').textContent='0';
   document.getElementById('pp').textContent='0';
@@ -947,8 +947,6 @@ function loop(now){
 
     var mult=MULTS[save.multLv-1];
     sc+=spd*dt*2*mult;
-    if(window.gameMode==='timed'){window.gameTimer-=dt;var tb=document.getElementById('timerBox');if(tb)tb.textContent=Math.max(0,Math.ceil(window.gameTimer));if(window.gameTimer<=0){window.endRun(true);return;}}
-    if(window.gameMode==='timed'){window.gameTimer-=dt;var tb=document.getElementById('timerBox');if(tb)tb.textContent=Math.max(0,Math.ceil(window.gameTimer));if(window.gameTimer<=0){window.endRun(true);return;}}
     spd=Math.min(31,15+sc*0.0035);
     document.getElementById('sc').textContent=Math.floor(sc);
 
@@ -1021,7 +1019,14 @@ function loop(now){
         else if(tp==='low')hit=py<0.85&&!sld;
         else if(tp==='high')hit=!sld;
         if(hit){
-          endRun(false);
+          act=false;sfxHit();
+          save.bank+=pp;
+          if(Math.floor(sc)>save.best)save.best=Math.floor(sc);
+          saveGame();refreshUILabels();
+          document.getElementById('fs').textContent=Math.floor(sc);
+          document.getElementById('fp').textContent=pp;
+          document.getElementById('earnedLbl').textContent=pp;
+          document.getElementById('ov').classList.remove('hide');
           break;
         }
       }
@@ -1064,30 +1069,194 @@ window.onAppForeground=function(){
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)window.onAppBackground();else window.onAppForeground();
 });
-var _st=document.createElement("style");_st.textContent="@keyframes crateShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.08)}50%{transform:rotate(12deg) scale(1.08)}75%{transform:rotate(-8deg) scale(1.12)}}@keyframes popIn{0%{transform:scale(0.2);opacity:0}70%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}";document.head.appendChild(_st);
 clr();requestAnimationFrame(loop);
 </script>
+<style>
+@keyframes crateShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.08)}50%{transform:rotate(12deg) scale(1.08)}75%{transform:rotate(-8deg) scale(1.12)}}
+@keyframes popIn{0%{transform:scale(0.2);opacity:0}70%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+#modeTimerBox{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:rgba(8,22,16,0.9);border:2px solid #FFE135;color:#FFE135;font-weight:900;font-size:18px;padding:4px 14px;border-radius:14px;z-index:11;display:none;pointer-events:none}
+</style>
+<div id="modeTimerBox">60</div>
 <script>
-document.addEventListener('DOMContentLoaded',function(){
-  var po=document.getElementById('pauseOv');
-  if(po && !document.getElementById('exitMenuBtn')){
-    var b=document.createElement('button');
-    b.id='exitMenuBtn';b.className='big red';b.type='button';b.textContent='В МЕНЮ';
-    b.addEventListener('touchstart',function(e){e.preventDefault();window.exitToMenu&&exitToMenu(e);},{passive:false});
-    b.addEventListener('click',function(e){e.preventDefault();window.exitToMenu&&exitToMenu(e);});
-    po.appendChild(b);
+(function(){
+  window.gameMode='endless';
+  window.gameTimer=60;
+  var _extraReward=0;
+
+  function ensureModeTimerBox(){
+    var tb=document.getElementById('modeTimerBox');
+    if(!tb){tb=document.createElement('div');tb.id='modeTimerBox';tb.textContent='60';document.body.appendChild(tb);}
+    return tb;
   }
-  var st=document.getElementById('st');
-  if(st && !document.getElementById('modeRow')){
-    var row=document.createElement('div');
-    row.id='modeRow';row.style.cssText='display:flex;gap:8px;margin:8px 0 2px';
-    row.innerHTML='<button class="big alt" id="modeEndBtn" type="button" style="width:130px;font-size:13px">ДО СМЕРТИ</button><button class="big blue" id="modeTimeBtn" type="button" style="width:130px;font-size:13px">60 СЕК</button>';
-    var bs=document.getElementById('bs');
-    st.insertBefore(row,bs);
-    document.getElementById('modeEndBtn').onclick=function(e){window.setMode&&setMode('endless',e);};
-    document.getElementById('modeTimeBtn').onclick=function(e){window.setMode&&setMode('timed',e);};
+
+  function initV17UI(){
+    // Если в сохранении был надет удалённый аксессуар — сбрасываем
+    try{
+      if(window.save && (save.equipped==='cap'||save.equipped==='phones')){
+        save.equipped='none';
+        if(typeof saveGame==='function')saveGame();
+      }
+    }catch(e){}
+
+    // Кнопка "В МЕНЮ" в окно паузы
+    var po=document.getElementById('pauseOv');
+    if(po && !document.getElementById('exitMenuBtn')){
+      var b=document.createElement('button');
+      b.id='exitMenuBtn';b.className='big red';b.type='button';b.textContent='В МЕНЮ';
+      b.style.marginTop='8px';
+      b.addEventListener('touchstart',function(e){e.preventDefault();window.exitToMenu(e);},{passive:false});
+      b.addEventListener('click',function(e){e.preventDefault();window.exitToMenu(e);});
+      po.appendChild(b);
+    }
+
+    // Выбор режима на стартовом экране
+    var st=document.getElementById('st');
+    if(st && !document.getElementById('modeRow')){
+      var row=document.createElement('div');
+      row.id='modeRow';
+      row.style.cssText='display:flex;gap:8px;justify-content:center;margin:10px 0 4px';
+      row.innerHTML=
+        '<button class="big alt" id="modeEndBtn" type="button" style="width:140px;font-size:13px;padding:11px 6px">ДО СМЕРТИ</button>'+
+        '<button class="big blue" id="modeTimeBtn" type="button" style="width:140px;font-size:13px;padding:11px 6px">60 СЕК</button>';
+      var bs=document.getElementById('bs');
+      if(bs && bs.parentNode===st) st.insertBefore(row,bs); else st.appendChild(row);
+      document.getElementById('modeEndBtn').addEventListener('touchstart',function(e){e.preventDefault();window.setMode('endless',e);},{passive:false});
+      document.getElementById('modeEndBtn').addEventListener('click',function(e){e.preventDefault();window.setMode('endless',e);});
+      document.getElementById('modeTimeBtn').addEventListener('touchstart',function(e){e.preventDefault();window.setMode('timed',e);},{passive:false});
+      document.getElementById('modeTimeBtn').addEventListener('click',function(e){e.preventDefault();window.setMode('timed',e);});
+      window.setMode('endless');
+    }
+    if(typeof refreshUILabels==='function')refreshUILabels();
   }
-});
+
+  window.setMode=function(m,e){
+    if(e)e.preventDefault();
+    window.gameMode=m;
+    var eb=document.getElementById('modeEndBtn'),tb=document.getElementById('modeTimeBtn');
+    if(eb)eb.style.outline=(m==='endless'?'3px solid #FFE135':'none');
+    if(tb)tb.style.outline=(m==='timed'?'3px solid #FFE135':'none');
+  };
+
+  window.exitToMenu=function(e){
+    if(e)e.preventDefault();
+    window.act=false;
+    window.paused=false;
+    document.getElementById('pauseOv').classList.add('hide');
+    document.getElementById('ov').classList.add('hide');
+    document.getElementById('shopOv').classList.add('hide');
+    ensureModeTimerBox().style.display='none';
+    document.getElementById('st').classList.remove('hide');
+    var bs=document.getElementById('bestStart');if(bs && window.save)bs.textContent=save.best;
+    if(typeof refreshUILabels==='function')refreshUILabels();
+  };
+
+  window.endRun=function(isTimeUp){
+    if(!window.act)return;
+    window.act=false;
+    window.paused=false;
+    document.getElementById('pauseOv').classList.add('hide');
+    ensureModeTimerBox().style.display='none';
+
+    var finalSc=Math.floor(window.sc||0);
+    var poops=window.pp||0;
+    var reward=0;
+    if(window.save){
+      var oldBest=save.best||0;
+      save.bank=(save.bank||0)+poops;
+      if(finalSc>oldBest){
+        save.best=finalSc;
+        reward=50+(save.multLv-1)*20;
+        save.bank+=reward;
+      }
+      if(typeof saveGame==='function')saveGame();
+      if(typeof refreshUILabels==='function')refreshUILabels();
+    }
+    _extraReward=reward;
+
+    var fs=document.getElementById('fs');if(fs)fs.textContent=finalSc;
+    var fp=document.getElementById('fp');if(fp)fp.textContent=poops;
+    var el=document.getElementById('earnedLbl');
+    if(el)el.textContent=poops+(reward?(' + '+reward+' 💩 за рекорд!'):'');
+
+    var ov=document.getElementById('ov');
+    var h2=ov?ov.querySelector('h2'):null;
+    if(h2)h2.textContent=isTimeUp?'ВРЕМЯ ВЫШЛО! 🏁':'БАНАН ПОЙМАН! 💀';
+    if(ov)ov.classList.remove('hide');
+
+    if(isTimeUp && typeof tone==='function'){
+      tone(660,990,0.18,'triangle',0.14);
+    }else if(typeof sfxHit==='function'){
+      sfxHit();
+    }
+  };
+
+  // При столкновении вызываем endRun(false), чтобы начислить банк и награду
+  window.gameOver=function(){ window.endRun(false); };
+
+  // Оборачиваем запуск, чтобы сбрасывать таймер и показывать таймер-бейдж
+  var _origGo=window.go;
+  window.go=function(e){
+    if(_origGo)_origGo(e);
+    window.gameTimer=60;
+    var tb=ensureModeTimerBox();
+    if(window.gameMode==='timed'){
+      tb.textContent='60';
+      tb.style.display='block';
+    }else{
+      tb.style.display='none';
+    }
+  };
+
+  // Таймер режима "60 секунд"
+  setInterval(function(){
+    if(window.act && !window.paused && window.gameMode==='timed'){
+      window.gameTimer-=0.1;
+      var tb=ensureModeTimerBox();
+      tb.textContent=Math.max(0,Math.ceil(window.gameTimer));
+      if(window.gameTimer<=0){
+        window.gameTimer=0;
+        window.endRun(true);
+      }
+    }
+  },100);
+
+  // Анимация открытия кейса
+  window.openCrate=function(e){
+    if(e)e.preventDefault();
+    if(!window.save || save.bank<35){
+      if(typeof tone==='function')tone(160,90,0.15,'sawtooth',0.12);
+      return;
+    }
+    var msgEl=document.getElementById('crateMsg');
+    var btn=document.getElementById('crateBtn');
+    if(btn)btn.disabled=true;
+    if(msgEl)msgEl.innerHTML='<div style="font-size:36px;animation:crateShake 0.18s infinite">🎁</div>';
+    setTimeout(function(){
+      save.bank-=35;
+      var locked=ACC_DEFS.filter(function(a){return a.id!=='none'&&save.owned.indexOf(a.id)<0;});
+      if(locked.length===0){
+        save.bank+=15;
+        if(msgEl)msgEl.innerHTML='<span style="display:inline-block;animation:popIn 0.35s;color:#7CFF8A;font-weight:900">Все аксессуары есть! +15 💩</span>';
+        if(typeof saveGame==='function')saveGame();
+        if(typeof refreshUILabels==='function')refreshUILabels();
+        if(btn)btn.disabled=false;
+        return;
+      }
+      var pick=locked[Math.floor(Math.random()*locked.length)];
+      save.owned.push(pick.id);
+      save.equipped=pick.id;
+      if(typeof applyEquippedAcc==='function')applyEquippedAcc();
+      if(typeof saveGame==='function')saveGame();
+      if(typeof refreshUILabels==='function')refreshUILabels();
+      if(msgEl)msgEl.innerHTML='<span style="display:inline-block;animation:popIn 0.38s;color:#FFE135;font-weight:900;font-size:16px">'+pick.icon+' '+pick.name+'! (надето)</span>';
+      if(btn)btn.disabled=false;
+      if(typeof tone==='function')tone(660,1320,0.22,'triangle',0.14);
+    },900);
+  };
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initV17UI);
+  else initV17UI();
+})();
 </script>
 </body>
 </html>
