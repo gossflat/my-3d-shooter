@@ -17,12 +17,14 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMediaPlaybackRequiresUserGesture(false);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         webView.setKeepScreenOn(true);
         webView.setBackgroundColor(0xFF10201A);
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.clearCache(true);
+        webView.loadUrl("file:///android_asset/index.html?v=172");
         setContentView(webView);
     }
 }

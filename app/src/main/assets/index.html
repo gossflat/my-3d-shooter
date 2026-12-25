@@ -1258,5 +1258,20 @@ clr();requestAnimationFrame(loop);
   else initV17UI();
 })();
 </script>
+<div id="verMark" style="position:fixed;bottom:2px;right:6px;font-size:11px;color:#7CFF8A;z-index:99;pointer-events:none">v17.2</div>
+<script>
+(function(){
+  function clean(){
+    if(typeof ACC_DEFS!=='undefined'&&ACC_DEFS&&ACC_DEFS.splice){
+      for(var i=ACC_DEFS.length-1;i>=0;i--){
+        if(ACC_DEFS[i].id==='cap'||ACC_DEFS[i].id==='phones')ACC_DEFS.splice(i,1);
+      }
+    }
+    if(window.save&&(save.equipped==='cap'||save.equipped==='phones')){save.equipped='none';if(typeof saveGame==='function')saveGame();}
+    if(typeof renderAccGrid==='function')renderAccGrid();
+  }
+  setTimeout(clean,150);setTimeout(clean,700);setTimeout(clean,1500);
+})();
+</script>
 </body>
 </html>
