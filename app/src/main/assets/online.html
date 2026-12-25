@@ -36,6 +36,17 @@ p{font-size:13px;color:#cfe8d8;margin-bottom:6px;max-width:360px}
 </style>
 </head>
 <body>
+<div id="errBox" style="position:fixed;top:0;left:0;right:0;background:rgba(160,0,0,0.92);color:#fff;font-size:11px;z-index:9999;padding:4px;display:none;white-space:pre-wrap"></div>
+<script>
+window.onerror=function(m,s,l,c){
+  var b=document.getElementById('errBox');
+  if(b){b.style.display='block';b.textContent+='ERR: '+m+' @'+l+':'+c+'\n';}
+};
+setTimeout(function(){
+  var b=document.getElementById('errBox');
+  if(b&&typeof Android==='undefined'){b.style.display='block';b.textContent+='Android bridge missing\n';}
+},600);
+</script>
 <div id="hud">
   <div class="pill">🍌 <span id="myName">Я</span>: <span id="myScore">0</span><div style="font-size:10px;color:#9fd8b8">Жив: <span id="myAliveLbl">Да</span></div></div>
   <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
@@ -47,7 +58,7 @@ p{font-size:13px;color:#cfe8d8;margin-bottom:6px;max-width:360px}
 <div id="combo"></div>
 <div id="joy"><div id="stick"></div></div>
 
-<div id="menu" class="ov">
+<div id="menu" class="ov"><div style="position:fixed;bottom:4px;right:8px;color:#7CFF8A;font-size:11px">v18.2</div>
   <h1>💩 POOP RACE 3D LAN</h1>
   <p>Банк: <b id="bankLbl" style="color:#FFE135">200</b> 💩</p>
   <p>Выбери персонажа:</p>
