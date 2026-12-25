@@ -8,8 +8,8 @@ android {
         applicationId "com.cartoon.shooter3d"
         minSdk 24
         targetSdk 34
-        versionCode 35
-        versionName "18.3"
+        versionCode 37
+        versionName "18.5"
     }
     buildTypes {
         release {
