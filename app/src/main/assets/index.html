@@ -395,95 +395,118 @@ B.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve,8,0.095,7,false),LM(0x1d14
 var stemCap=new THREE.Mesh(new THREE.SphereGeometry(0.1,6,6),LM(0x140d06));
 stemCap.position.set(-0.60,2.04,0);B.add(stemCap);
 var mWhite=BM(0xffffff),mBlack=BM(0x0a0a0a),mIris=BM(0x2b1a0c);
-var EYE_Y=1.05,EYE_Z=0.31,EYE_CX=0.04;
-[-0.12,0.12].forEach(function(off){
-  var ex=EYE_CX+off;
+var CX=0.14,EYE_Y=1.04,EYE_Z=0.29;
+[-0.11,0.11].forEach(function(off){
+  var ex=CX+off;
   var ew=new THREE.Mesh(new THREE.SphereGeometry(0.125,9,9),mWhite);ew.position.set(ex,EYE_Y,EYE_Z);B.add(ew);
   var ir=new THREE.Mesh(new THREE.SphereGeometry(0.058,7,7),mIris);ir.position.set(ex-0.015,EYE_Y-0.01,EYE_Z+0.105);B.add(ir);
   var pu=new THREE.Mesh(new THREE.SphereGeometry(0.034,6,6),mBlack);pu.position.set(ex-0.02,EYE_Y-0.01,EYE_Z+0.145);B.add(pu);
   var gl=new THREE.Mesh(new THREE.SphereGeometry(0.014,4,4),mWhite);gl.position.set(ex-0.035,EYE_Y+0.012,EYE_Z+0.17);B.add(gl);
 });
 var lids=new THREE.Group();
-[-0.12,0.12].forEach(function(off){
+[-0.11,0.11].forEach(function(off){
   var lid=new THREE.Mesh(new THREE.SphereGeometry(0.13,7,7),LM(0xF5D01A));
-  lid.scale.set(1,0.52,1);lid.position.set(EYE_CX+off,EYE_Y+0.12,EYE_Z);lids.add(lid);
+  lid.scale.set(1,0.52,1);lid.position.set(CX+off,EYE_Y+0.12,EYE_Z);lids.add(lid);
 });
 lids.scale.set(1,0.05,1);B.add(lids);
-var MOUTH_Y=0.78,MOUTH_Z=0.34;
+
+// Открытый рот с языком
+var MOUTH_Y=0.78,MOUTH_Z=0.31;
 var mouthCavity=new THREE.Mesh(new THREE.SphereGeometry(0.145,9,9),BM(0x3b0f0b));
-mouthCavity.scale.set(0.85,1.25,0.45);mouthCavity.position.set(EYE_CX,MOUTH_Y,MOUTH_Z);B.add(mouthCavity);
+mouthCavity.scale.set(0.85,1.25,0.45);mouthCavity.position.set(CX,MOUTH_Y,MOUTH_Z);B.add(mouthCavity);
 var tongue=new THREE.Mesh(new THREE.SphereGeometry(0.095,8,8),BM(0xff6b9a));
-tongue.scale.set(0.95,0.55,0.65);tongue.position.set(EYE_CX,MOUTH_Y-0.075,MOUTH_Z+0.06);tongue.rotation.x=0.35;B.add(tongue);
+tongue.scale.set(0.95,0.55,0.65);tongue.position.set(CX,MOUTH_Y-0.075,MOUTH_Z+0.06);tongue.rotation.x=0.35;B.add(tongue);
+
+// Уши по бокам и наружу (не внутри головы)
 var mSkinO=LM(0xF0B48A),mSkinM=LM(0xD58C62),mSkinI=LM(0xA65540),mSkinC=LM(0x4e2016),mGold=LM(0xFFD700,0x443300);
-var EAR_Y=1.06,EAR_CX=EYE_CX,EAR_DX=0.44;
+var EAR_Y=1.05,EAR_DX=0.36;
 [-1,1].forEach(function(s){
   var eg=new THREE.Group();
-  var plate=new THREE.Mesh(new THREE.SphereGeometry(0.17,7,7),mSkinM);plate.scale.set(0.25,1.15,0.68);eg.add(plate);
-  var helix=new THREE.Mesh(new THREE.TorusGeometry(0.125,0.032,5,10,Math.PI*1.5),mSkinO);
+  var plate=new THREE.Mesh(new THREE.SphereGeometry(0.18,7,7),mSkinM);plate.scale.set(0.25,1.15,0.68);eg.add(plate);
+  var helix=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.033,5,10,Math.PI*1.5),mSkinO);
   helix.scale.set(0.55,1.12,0.75);helix.position.set(0,0.02,0.018);helix.rotation.z=s>0?0.42:-0.42;eg.add(helix);
-  var concha=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,6),mSkinI);concha.scale.set(0.36,1.05,0.5);concha.position.set(s*-0.015,-0.01,0.04);eg.add(concha);
-  var canal=new THREE.Mesh(new THREE.SphereGeometry(0.035,5,5),mSkinC);canal.position.set(s*-0.025,-0.015,0.055);eg.add(canal);
-  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.075,6,6),mSkinO);lobe.scale.set(0.75,0.95,0.75);lobe.position.set(s*0.015,-0.17,0.015);eg.add(lobe);
-  var stud=new THREE.Mesh(new THREE.SphereGeometry(0.028,5,5),mGold);stud.position.set(s*0.025,-0.185,0.05);eg.add(stud);
-  eg.position.set(EAR_CX+s*EAR_DX,EAR_Y,0.04);eg.rotation.y=s*-0.45;eg.rotation.z=s*-0.15;
+  var concha=new THREE.Mesh(new THREE.SphereGeometry(0.072,6,6),mSkinI);concha.scale.set(0.36,1.05,0.5);concha.position.set(s*-0.015,-0.01,0.04);eg.add(concha);
+  var canal=new THREE.Mesh(new THREE.SphereGeometry(0.036,5,5),mSkinC);canal.position.set(s*-0.025,-0.015,0.055);eg.add(canal);
+  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.078,6,6),mSkinO);lobe.scale.set(0.75,0.95,0.75);lobe.position.set(s*0.015,-0.175,0.015);eg.add(lobe);
+  var stud=new THREE.Mesh(new THREE.SphereGeometry(0.03,5,5),mGold);stud.position.set(s*0.025,-0.19,0.05);eg.add(stud);
+  eg.position.set(CX+s*EAR_DX,EAR_Y,0.08);
+  eg.rotation.y=s*0.45;
+  eg.rotation.z=s*-0.12;
   eg.name=s<0?'eL':'eR';B.add(eg);
 });
+
+// Соединённые руки с пальцами, вращаются от плеча
+function boneMesh(ax,ay,az,bx,by,bz,r1,r2,mat){
+  var p1=new THREE.Vector3(ax,ay,az),p2=new THREE.Vector3(bx,by,bz);
+  var dir=new THREE.Vector3().subVectors(p2,p1);
+  var len=dir.length();
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,len,5),mat);
+  m.position.copy(p1).add(p2).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  return m;
+}
 var mArm=LM(0xE8B060),mArmD=LM(0xC88A3C);
 [-1,1].forEach(function(s){
   var ag=new THREE.Group();
-  ag.position.set(EYE_CX+s*0.26,0.86,0.08);
-  var upper=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.03,0.28,5),mArm);upper.position.set(s*0.08,0.12,0);upper.rotation.z=s*-0.55;ag.add(upper);
-  var fore=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.026,0.26,5),mArm);fore.position.set(s*0.22,0.28,0.04);fore.rotation.z=s*0.45;ag.add(fore);
-  var palm=new THREE.Mesh(new THREE.SphereGeometry(0.055,6,6),mArmD);palm.scale.set(1.2,0.9,0.8);palm.position.set(s*0.33,0.38,0.06);ag.add(palm);
+  ag.position.set(CX+s*0.26,0.86,0.07);
+  ag.add(boneMesh(0,0,0, s*0.16,0.14,0.03, 0.038,0.032, mArm));
+  ag.add(boneMesh(s*0.16,0.14,0.03, s*0.18,0.36,0.06, 0.032,0.026, mArm));
+  var palm=new THREE.Mesh(new THREE.SphereGeometry(0.058,6,6),mArmD);
+  palm.scale.set(1.2,0.95,0.8);palm.position.set(s*0.18,0.40,0.06);ag.add(palm);
   for(var f=0;f<4;f++){
-    var fa=(f-1.5)*0.32;
-    var finger=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.011,0.13,4),mArmD);
-    finger.position.set(s*0.33+Math.sin(fa)*0.07,0.45,0.06+Math.cos(fa)*0.04);finger.rotation.z=s*0.25+fa*0.4;ag.add(finger);
+    var fa=(f-1.5)*0.34;
+    var fx=s*0.18+Math.sin(fa)*0.06;
+    var fy=0.44+Math.cos(fa)*0.03;
+    ag.add(boneMesh(s*0.18,0.42,0.06, fx,fy,0.08, 0.014,0.010, mArmD));
   }
   ag.name=s<0?'aL':'aR';B.add(ag);
 });
-var legs=[],mSock=LM(0xffffff),mShoe=LM(0xD93838),mSole=LM(0x1b2228);
-[-0.06,0.12].forEach(function(x){
+
+// Ноги и кроссовки
+var legs=[],mShoe=LM(0xD93838),mSole=LM(0x1b2228),LEG_CX=-0.02;
+[-0.08,0.08].forEach(function(dx){
   var lg=new THREE.Group();
   var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.032,0.22,5),LM(0xD9A030));leg.position.y=0.14;lg.add(leg);
   var shoe=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.10,0.26),mShoe);shoe.position.set(0,0.05,-0.04);lg.add(shoe);
   var sole=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.035,0.28),mSole);sole.position.set(0,0.015,-0.04);lg.add(sole);
-  lg.position.set(x,0.18,0.02);B.add(lg);legs.push(lg);
+  lg.position.set(LEG_CX+dx,0.18,0.02);B.add(lg);legs.push(lg);
 });
-var accHead=new THREE.Group();accHead.position.set(EYE_CX,1.40,0.02);B.add(accHead);
+
+// Аксессуары строго по местам
+var accHead=new THREE.Group();accHead.position.set(0.04,1.40,0.02);B.add(accHead);
 function buildHeadAcc(id){
   var g=new THREE.Group();
   if(id==='cap'){
-    var dome=new THREE.Mesh(new THREE.SphereGeometry(0.32,10,8,0,Math.PI*2,0,Math.PI*0.55),LM(0xd93838));dome.position.y=0.08;g.add(dome);
-    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.055,0.30),LM(0xb52828));visor.position.set(0,0.10,0.25);visor.rotation.x=0.15;g.add(visor);
+    var dome=new THREE.Mesh(new THREE.SphereGeometry(0.31,10,8,0,Math.PI*2,0,Math.PI*0.55),LM(0xd93838));dome.position.y=0.08;g.add(dome);
+    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.50,0.055,0.29),LM(0xb52828));visor.position.set(0,0.10,0.24);visor.rotation.x=0.15;g.add(visor);
   }else if(id==='tophat'){
-    var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.055,12),LM(0x17191a));brim.position.y=0.03;g.add(brim);
-    var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.29,0.31,0.48,12),LM(0x1d2022));cyl.position.y=0.29;g.add(cyl);
-    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.315,0.315,0.11,12),LM(0xffcc00));band.position.y=0.13;g.add(band);
+    var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.40,0.055,12),LM(0x17191a));brim.position.y=0.03;g.add(brim);
+    var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.30,0.46,12),LM(0x1d2022));cyl.position.y=0.28;g.add(cyl);
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.305,0.305,0.11,12),LM(0xffcc00));band.position.y=0.12;g.add(band);
   }else if(id==='crown'){
-    var base=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.34,0.14,10),LM(0xFFD700,0x332200));base.position.y=0.07;g.add(base);
+    var base=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.32,0.14,10),LM(0xFFD700,0x332200));base.position.y=0.07;g.add(base);
     for(var i=0;i<5;i++){
       var a=i/5*Math.PI*2;
-      var spike=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.22,4),LM(0xFFD700,0x332200));
-      spike.position.set(Math.cos(a)*0.25,0.23,Math.sin(a)*0.25);g.add(spike);
+      var spike=new THREE.Mesh(new THREE.ConeGeometry(0.078,0.21,4),LM(0xFFD700,0x332200));
+      spike.position.set(Math.cos(a)*0.23,0.22,Math.sin(a)*0.23);g.add(spike);
     }
-    var gem=new THREE.Mesh(new THREE.SphereGeometry(0.065,6,6),BM(0xff3355));gem.position.set(0,0.13,0.34);g.add(gem);
+    var gem=new THREE.Mesh(new THREE.SphereGeometry(0.06,6,6),BM(0xff3355));gem.position.set(0,0.12,0.32);g.add(gem);
   }else if(id==='halo'){
-    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.25,0.04,6,16),BM(0xffe866,0.95));halo.rotation.x=Math.PI/2;halo.position.y=0.38;g.add(halo);
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.04,6,16),BM(0xffe866,0.95));halo.rotation.x=Math.PI/2;halo.position.y=0.36;g.add(halo);
   }
   return g;
 }
 function buildFaceAcc(id){
   var g=new THREE.Group();
   if(id==='glasses'){
-    [-0.12,0.12].forEach(function(off){
-      var lens=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.11,0.04),BM(0x111111,0.94));lens.position.set(EYE_CX+off,EYE_Y,EYE_Z+0.19);g.add(lens);
-      var rim=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.13,0.02),LM(0x222222));rim.position.set(EYE_CX+off,EYE_Y,EYE_Z+0.175);g.add(rim);
+    [-0.11,0.11].forEach(function(off){
+      var rim=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.12,0.025),LM(0x222222));rim.position.set(CX+off,EYE_Y,EYE_Z+0.175);g.add(rim);
+      var lens=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.10,0.04),BM(0x111111,0.94));lens.position.set(CX+off,EYE_Y,EYE_Z+0.19);g.add(lens);
     });
-    var bridge=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.03,0.03),LM(0x222222));bridge.position.set(EYE_CX,EYE_Y,EYE_Z+0.19);g.add(bridge);
+    var bridge=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.03,0.03),LM(0x222222));bridge.position.set(CX,EYE_Y,EYE_Z+0.19);g.add(bridge);
   }else if(id==='mustache'){
-    var m1=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m1.scale.set(1.45,0.45,0.5);m1.position.set(EYE_CX-0.09,MOUTH_Y+0.12,MOUTH_Z+0.12);m1.rotation.z=0.25;g.add(m1);
-    var m2=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m2.scale.set(1.45,0.45,0.5);m2.position.set(EYE_CX+0.09,MOUTH_Y+0.12,MOUTH_Z+0.12);m2.rotation.z=-0.25;g.add(m2);
+    var m1=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m1.scale.set(1.45,0.45,0.5);m1.position.set(CX-0.09,MOUTH_Y+0.14,MOUTH_Z+0.10);m1.rotation.z=0.25;g.add(m1);
+    var m2=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m2.scale.set(1.45,0.45,0.5);m2.position.set(CX+0.09,MOUTH_Y+0.14,MOUTH_Z+0.10);m2.rotation.z=-0.25;g.add(m2);
   }
   return g;
 }
@@ -493,12 +516,12 @@ function buildNeckAcc(id){
     var b1=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.18,4),LM(0xd93232));b1.rotation.z=Math.PI/2;b1.position.set(-0.12,0,0);g.add(b1);
     var b2=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.18,4),LM(0xd93232));b2.rotation.z=-Math.PI/2;b2.position.set(0.12,0,0);g.add(b2);
     var knot=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,6),LM(0xa82020));g.add(knot);
-    g.position.set(EYE_CX,0.60,0.37);
+    g.position.set(CX,0.54,0.33);
   }else if(id==='phones'){
-    var band=new THREE.Mesh(new THREE.TorusGeometry(0.40,0.04,6,14,Math.PI),LM(0x38b6ff));band.position.set(EYE_CX,1.18,0.04);g.add(band);
+    var band=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.04,6,14,Math.PI),LM(0x38b6ff));band.position.set(CX,1.15,0.04);g.add(band);
     [-1,1].forEach(function(s){
       var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.09,10),LM(0x222a30));
-      cup.rotation.z=Math.PI/2;cup.position.set(EYE_CX+s*0.46,EAR_Y,0.04);g.add(cup);
+      cup.rotation.z=Math.PI/2;cup.position.set(CX+s*EAR_DX,EAR_Y,0.08);g.add(cup);
     });
   }
   return g;
@@ -951,7 +974,7 @@ function loop(now){
     var aL=B.getObjectByName('aL'),aR=B.getObjectByName('aR');
     var flap=Math.sin(ph*1.3)*0.05+(jmp?0.14:0);
     if(eL&&eR){eL.rotation.z=0.18+flap;eR.rotation.z=-0.18-flap;}
-    if(aL&&aR){aL.rotation.x=Math.sin(ph)*0.65;aL.rotation.z=0.85;aR.rotation.x=-Math.sin(ph)*0.65;aR.rotation.z=-0.85;}
+    if(aL&&aR){aL.rotation.x=Math.sin(ph)*0.22;aR.rotation.x=-Math.sin(ph)*0.22;}
 
     stepT-=dt;
     if(!jmp&&!sld&&stepT<=0){stepT=0.23;tone(130+Math.random()*20,88,0.025,'triangle',0.022);}
