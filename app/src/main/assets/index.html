@@ -360,13 +360,13 @@ for(var b=0;b<8;b++){
 // ===== БАНАН + АКСЕССУАРЫ =====
 var B=new THREE.Group();
 var crv=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.18,0.04,0),
-  new THREE.Vector3(0.10,0.52,0),
-  new THREE.Vector3(0.16,1.04,0),
-  new THREE.Vector3(0.02,1.48,0),
-  new THREE.Vector3(-0.22,1.74,0)
+  new THREE.Vector3(-0.15,0.04,0),
+  new THREE.Vector3(0.06,0.48,0),
+  new THREE.Vector3(0.14,0.96,0),
+  new THREE.Vector3(0.03,1.32,0),
+  new THREE.Vector3(-0.10,1.46,0)
 ]);
-var tSeg=24,rSeg=12;
+var tSeg=22,rSeg=12;
 var tGeo=new THREE.TubeGeometry(crv,tSeg,0.39,rSeg,false);
 var pos=tGeo.attributes.position,cols=[];
 var cMid=new THREE.Color(0xFFD812),cStemT=new THREE.Color(0xE6D02A),cTip=new THREE.Color(0x3a240a),tmpC=new THREE.Color();
@@ -386,16 +386,18 @@ for(var vi=0;vi<pos.count;vi++){
 tGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
 tGeo.computeVertexNormals();
 B.add(new THREE.Mesh(tGeo,new THREE.MeshLambertMaterial({vertexColors:true})));
+
 var stemCurve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.22,1.74,0),
-  new THREE.Vector3(-0.42,1.92,0),
-  new THREE.Vector3(-0.60,2.04,0)
+  new THREE.Vector3(-0.10,1.46,0),
+  new THREE.Vector3(-0.24,1.60,0),
+  new THREE.Vector3(-0.36,1.68,0)
 ]);
-B.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve,8,0.095,7,false),LM(0x1d140b)));
-var stemCap=new THREE.Mesh(new THREE.SphereGeometry(0.1,6,6),LM(0x140d06));
-stemCap.position.set(-0.60,2.04,0);B.add(stemCap);
+B.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve,8,0.09,7,false),LM(0x1d140b)));
+var stemCap=new THREE.Mesh(new THREE.SphereGeometry(0.095,6,6),LM(0x140d06));
+stemCap.position.set(-0.36,1.68,0);B.add(stemCap);
+
 var mWhite=BM(0xffffff),mBlack=BM(0x0a0a0a),mIris=BM(0x2b1a0c);
-var CX=0.14,EYE_Y=1.04,EYE_Z=0.29;
+var CX=0.14,EYE_Y=0.98,EYE_Z=0.28;
 [-0.11,0.11].forEach(function(off){
   var ex=CX+off;
   var ew=new THREE.Mesh(new THREE.SphereGeometry(0.125,9,9),mWhite);ew.position.set(ex,EYE_Y,EYE_Z);B.add(ew);
@@ -410,16 +412,14 @@ var lids=new THREE.Group();
 });
 lids.scale.set(1,0.05,1);B.add(lids);
 
-// Открытый рот с языком
-var MOUTH_Y=0.78,MOUTH_Z=0.31;
+var MOUTH_Y=0.72,MOUTH_Z=0.31;
 var mouthCavity=new THREE.Mesh(new THREE.SphereGeometry(0.145,9,9),BM(0x3b0f0b));
 mouthCavity.scale.set(0.85,1.25,0.45);mouthCavity.position.set(CX,MOUTH_Y,MOUTH_Z);B.add(mouthCavity);
 var tongue=new THREE.Mesh(new THREE.SphereGeometry(0.095,8,8),BM(0xff6b9a));
 tongue.scale.set(0.95,0.55,0.65);tongue.position.set(CX,MOUTH_Y-0.075,MOUTH_Z+0.06);tongue.rotation.x=0.35;B.add(tongue);
 
-// Уши по бокам и наружу (не внутри головы)
 var mSkinO=LM(0xF0B48A),mSkinM=LM(0xD58C62),mSkinI=LM(0xA65540),mSkinC=LM(0x4e2016),mGold=LM(0xFFD700,0x443300);
-var EAR_Y=1.05,EAR_DX=0.36;
+var EAR_Y=0.98,EAR_DX=0.37,EAR_Z=0.02;
 [-1,1].forEach(function(s){
   var eg=new THREE.Group();
   var plate=new THREE.Mesh(new THREE.SphereGeometry(0.18,7,7),mSkinM);plate.scale.set(0.25,1.15,0.68);eg.add(plate);
@@ -429,13 +429,10 @@ var EAR_Y=1.05,EAR_DX=0.36;
   var canal=new THREE.Mesh(new THREE.SphereGeometry(0.036,5,5),mSkinC);canal.position.set(s*-0.025,-0.015,0.055);eg.add(canal);
   var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.078,6,6),mSkinO);lobe.scale.set(0.75,0.95,0.75);lobe.position.set(s*0.015,-0.175,0.015);eg.add(lobe);
   var stud=new THREE.Mesh(new THREE.SphereGeometry(0.03,5,5),mGold);stud.position.set(s*0.025,-0.19,0.05);eg.add(stud);
-  eg.position.set(CX+s*EAR_DX,EAR_Y,0.08);
-  eg.rotation.y=s*0.45;
-  eg.rotation.z=s*-0.12;
+  eg.position.set(CX+s*EAR_DX,EAR_Y,EAR_Z);
+  eg.rotation.y=s*0.35;eg.rotation.z=s*-0.12;
   eg.name=s<0?'eL':'eR';B.add(eg);
 });
-
-// Соединённые руки с пальцами, вращаются от плеча
 function boneMesh(ax,ay,az,bx,by,bz,r1,r2,mat){
   var p1=new THREE.Vector3(ax,ay,az),p2=new THREE.Vector3(bx,by,bz);
   var dir=new THREE.Vector3().subVectors(p2,p1);
@@ -445,24 +442,23 @@ function boneMesh(ax,ay,az,bx,by,bz,r1,r2,mat){
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
   return m;
 }
-var mArm=LM(0xE8B060),mArmD=LM(0xC88A3C);
+var mArm=LM(0xE8A64B),mArmD=LM(0xC88A3C);
 [-1,1].forEach(function(s){
   var ag=new THREE.Group();
-  ag.position.set(CX+s*0.26,0.86,0.07);
-  ag.add(boneMesh(0,0,0, s*0.16,0.14,0.03, 0.038,0.032, mArm));
-  ag.add(boneMesh(s*0.16,0.14,0.03, s*0.18,0.36,0.06, 0.032,0.026, mArm));
+  ag.position.set(CX+s*0.28,0.70,0.16);
+  ag.add(boneMesh(0,0,0, s*0.16,0.08,0.04, 0.038,0.032, mArm));
+  ag.add(boneMesh(s*0.16,0.08,0.04, s*0.22,0.28,0.08, 0.032,0.026, mArm));
   var palm=new THREE.Mesh(new THREE.SphereGeometry(0.058,6,6),mArmD);
-  palm.scale.set(1.2,0.95,0.8);palm.position.set(s*0.18,0.40,0.06);ag.add(palm);
+  palm.scale.set(1.2,0.95,0.8);palm.position.set(s*0.22,0.32,0.08);ag.add(palm);
   for(var f=0;f<4;f++){
     var fa=(f-1.5)*0.34;
-    var fx=s*0.18+Math.sin(fa)*0.06;
-    var fy=0.44+Math.cos(fa)*0.03;
-    ag.add(boneMesh(s*0.18,0.42,0.06, fx,fy,0.08, 0.014,0.010, mArmD));
+    var fx=s*0.22+Math.sin(fa)*0.06;
+    var fy=0.36+Math.cos(fa)*0.03;
+    ag.add(boneMesh(s*0.22,0.34,0.08, fx,fy,0.10, 0.014,0.010, mArmD));
   }
   ag.name=s<0?'aL':'aR';B.add(ag);
 });
 
-// Ноги и кроссовки
 var legs=[],mShoe=LM(0xD93838),mSole=LM(0x1b2228),LEG_CX=-0.02;
 [-0.08,0.08].forEach(function(dx){
   var lg=new THREE.Group();
@@ -472,27 +468,33 @@ var legs=[],mShoe=LM(0xD93838),mSole=LM(0x1b2228),LEG_CX=-0.02;
   lg.position.set(LEG_CX+dx,0.18,0.02);B.add(lg);legs.push(lg);
 });
 
-// Аксессуары строго по местам
-var accHead=new THREE.Group();accHead.position.set(0.04,1.40,0.02);B.add(accHead);
+// Макушка под шапки
+var accHead=new THREE.Group();accHead.position.set(-0.01,1.34,0.02);accHead.rotation.z=0.16;B.add(accHead);
 function buildHeadAcc(id){
   var g=new THREE.Group();
   if(id==='cap'){
-    var dome=new THREE.Mesh(new THREE.SphereGeometry(0.31,10,8,0,Math.PI*2,0,Math.PI*0.55),LM(0xd93838));dome.position.y=0.08;g.add(dome);
-    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.50,0.055,0.29),LM(0xb52828));visor.position.set(0,0.10,0.24);visor.rotation.x=0.15;g.add(visor);
+    var dome=new THREE.Mesh(new THREE.SphereGeometry(0.35,12,9,0,Math.PI*2,0,Math.PI*0.56),LM(0xd93838));
+    dome.position.y=0.05;g.add(dome);
+    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.54,0.05,0.28),LM(0xb52828));
+    visor.position.set(0,0.09,0.27);visor.rotation.x=0.1;g.add(visor);
+    var btn=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,6),LM(0xffffff));
+    btn.position.y=0.36;g.add(btn);
+    var frontPanel=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.12,0.04),LM(0xffffff));
+    frontPanel.position.set(0,0.16,0.28);frontPanel.rotation.x=-0.25;g.add(frontPanel);
   }else if(id==='tophat'){
-    var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.40,0.055,12),LM(0x17191a));brim.position.y=0.03;g.add(brim);
-    var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.30,0.46,12),LM(0x1d2022));cyl.position.y=0.28;g.add(cyl);
-    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.305,0.305,0.11,12),LM(0xffcc00));band.position.y=0.12;g.add(band);
+    var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.055,12),LM(0x17191a));brim.position.y=0.03;g.add(brim);
+    var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.29,0.31,0.46,12),LM(0x1d2022));cyl.position.y=0.28;g.add(cyl);
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.315,0.315,0.11,12),LM(0xffcc00));band.position.y=0.12;g.add(band);
   }else if(id==='crown'){
-    var base=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.32,0.14,10),LM(0xFFD700,0x332200));base.position.y=0.07;g.add(base);
+    var base=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.34,0.14,10),LM(0xFFD700,0x332200));base.position.y=0.07;g.add(base);
     for(var i=0;i<5;i++){
       var a=i/5*Math.PI*2;
       var spike=new THREE.Mesh(new THREE.ConeGeometry(0.078,0.21,4),LM(0xFFD700,0x332200));
-      spike.position.set(Math.cos(a)*0.23,0.22,Math.sin(a)*0.23);g.add(spike);
+      spike.position.set(Math.cos(a)*0.24,0.22,Math.sin(a)*0.24);g.add(spike);
     }
-    var gem=new THREE.Mesh(new THREE.SphereGeometry(0.06,6,6),BM(0xff3355));gem.position.set(0,0.12,0.32);g.add(gem);
+    var gem=new THREE.Mesh(new THREE.SphereGeometry(0.06,6,6),BM(0xff3355));gem.position.set(0,0.12,0.33);g.add(gem);
   }else if(id==='halo'){
-    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.04,6,16),BM(0xffe866,0.95));halo.rotation.x=Math.PI/2;halo.position.y=0.36;g.add(halo);
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.04,6,16),BM(0xffe866,0.95));halo.rotation.x=Math.PI/2;halo.position.y=0.42;g.add(halo);
   }
   return g;
 }
@@ -505,8 +507,8 @@ function buildFaceAcc(id){
     });
     var bridge=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.03,0.03),LM(0x222222));bridge.position.set(CX,EYE_Y,EYE_Z+0.19);g.add(bridge);
   }else if(id==='mustache'){
-    var m1=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m1.scale.set(1.45,0.45,0.5);m1.position.set(CX-0.09,MOUTH_Y+0.14,MOUTH_Z+0.10);m1.rotation.z=0.25;g.add(m1);
-    var m2=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m2.scale.set(1.45,0.45,0.5);m2.position.set(CX+0.09,MOUTH_Y+0.14,MOUTH_Z+0.10);m2.rotation.z=-0.25;g.add(m2);
+    var m1=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m1.scale.set(1.45,0.45,0.5);m1.position.set(CX-0.09,MOUTH_Y+0.13,MOUTH_Z+0.09);m1.rotation.z=0.25;g.add(m1);
+    var m2=new THREE.Mesh(new THREE.SphereGeometry(0.085,6,6),LM(0x221a14));m2.scale.set(1.45,0.45,0.5);m2.position.set(CX+0.09,MOUTH_Y+0.13,MOUTH_Z+0.09);m2.rotation.z=-0.25;g.add(m2);
   }
   return g;
 }
@@ -516,12 +518,17 @@ function buildNeckAcc(id){
     var b1=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.18,4),LM(0xd93232));b1.rotation.z=Math.PI/2;b1.position.set(-0.12,0,0);g.add(b1);
     var b2=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.18,4),LM(0xd93232));b2.rotation.z=-Math.PI/2;b2.position.set(0.12,0,0);g.add(b2);
     var knot=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,6),LM(0xa82020));g.add(knot);
-    g.position.set(CX,0.54,0.33);
+    g.position.set(CX-0.05,0.45,0.34);
   }else if(id==='phones'){
-    var band=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.04,6,14,Math.PI),LM(0x38b6ff));band.position.set(CX,1.15,0.04);g.add(band);
+    // Дуга поверх головы от уха до уха
+    var band=new THREE.Mesh(new THREE.TorusGeometry(0.39,0.042,6,16,Math.PI),LM(0x38b6ff));
+    band.position.set(CX,EAR_Y,EAR_Z);g.add(band);
+    // Чашки наушников прямо на ушах
     [-1,1].forEach(function(s){
-      var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.09,10),LM(0x222a30));
-      cup.rotation.z=Math.PI/2;cup.position.set(CX+s*EAR_DX,EAR_Y,0.08);g.add(cup);
+      var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.10,12),LM(0x222a30));
+      cup.rotation.z=Math.PI/2;cup.position.set(CX+s*(EAR_DX+0.02),EAR_Y,EAR_Z);g.add(cup);
+      var ring=new THREE.Mesh(new THREE.CylinderGeometry(0.125,0.125,0.04,12),LM(0x38b6ff));
+      ring.rotation.z=Math.PI/2;ring.position.set(CX+s*(EAR_DX+0.08),EAR_Y,EAR_Z);g.add(ring);
     });
   }
   return g;
@@ -1037,6 +1044,32 @@ function loop(now){
 }
 addEventListener('resize',function(){
   C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);
+});
+window._bgWasPlaying=false;
+window.onAppBackground=function(){
+  try{if(typeof bgm!=='undefined'&&bgm){window._bgWasPlaying=!bgm.paused;if(!bgm.paused)bgm.pause();}}catch(e){}
+  try{if(typeof AC!=='undefined'&&AC&&AC.state==='running')AC.suspend();}catch(e){}
+  try{
+    if(typeof act!=='undefined'&&act&&!paused){
+      paused=true;
+      var po=document.getElementById('pauseOv');
+      if(po){
+        var ps=document.getElementById('pauseScore');if(ps)ps.textContent=Math.floor(sc);
+        var ppel=document.getElementById('pausePoop');if(ppel)ppel.textContent=pp;
+        po.classList.remove('hide');
+      }
+    }
+  }catch(e){}
+  if(typeof updateTrackLabel==='function')updateTrackLabel();
+};
+window.onAppForeground=function(){
+  try{if(typeof AC!=='undefined'&&AC&&AC.state==='suspended')AC.resume();}catch(e){}
+  try{if(window._bgWasPlaying&&typeof bgm!=='undefined'&&bgm&&bgm.paused&&!musicMissing){var pr=bgm.play();if(pr&&pr.catch)pr.catch(function(){});}}catch(e){}
+  window._bgWasPlaying=false;
+  if(typeof updateTrackLabel==='function')updateTrackLabel();
+};
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)window.onAppBackground();else window.onAppForeground();
 });
 clr();requestAnimationFrame(loop);
 </script>
