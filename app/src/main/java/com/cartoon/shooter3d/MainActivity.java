@@ -17,6 +17,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         webView.setWebViewClient(new WebViewClient());
         webView.setKeepScreenOn(true);
+        webView.setBackgroundColor(0xFF10201A);
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
     }
