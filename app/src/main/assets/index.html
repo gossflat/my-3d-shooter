@@ -1348,5 +1348,28 @@ clr();requestAnimationFrame(loop);
   rbtn.addEventListener('click',function(e){e.preventDefault();ov.classList.remove('show');});
 })();
 </script>
+<script>
+(function(){
+  function addBtn(){
+    var st=document.getElementById('st');
+    if(st&&!document.getElementById('goOnlineBtn')){
+      var b=document.createElement('button');
+      b.id='goOnlineBtn';b.className='big blue';b.type='button';
+      b.textContent='🌐 ОНЛАЙН 1v1 ПО WI-FI';
+      b.style.marginTop='8px';
+      function go(e){
+        if(e)e.preventDefault();
+        try{if(typeof bgm!=='undefined'&&bgm)bgm.pause();}catch(err){}
+        try{if(window.Android&&Android.disconnect)Android.disconnect();}catch(err){}
+        location.href='online.html';
+      }
+      b.addEventListener('touchstart',go,{passive:false});
+      b.addEventListener('click',go);
+      st.appendChild(b);
+    }
+  }
+  setTimeout(addBtn,200);setTimeout(addBtn,800);
+})();
+</script>
 </body>
 </html>
