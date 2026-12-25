@@ -50,7 +50,7 @@ button.blue{background:linear-gradient(180deg,#6bc2ff,#2f8fe0);color:#062440;box
 <div id="hud">
   <div class="hcol">
     <div class="pill">🍌 <span id="sc">0</span> <span id="multLbl" style="color:#FFE135;font-size:13px">x1</span></div>
-    <div class="pill" style="font-size:13px;opacity:0.9">💩 Банк: <span id="pp">0</span> • <span id="bankLbl">0</span></div>
+    <div class="pill" style="font-size:13px;opacity:0.9">💩 Забег: <span id="pp">0</span> • Банк: <span id="bankLbl">0</span></div>
   </div>
   <div class="row" style="pointer-events:auto">
     <button class="btn-hud" id="pauseBtn" type="button" ontouchstart="togglePause(event);return false" onclick="togglePause(event)">⏸</button>
@@ -595,7 +595,7 @@ function mkH(){
   return g;
 }
 // ===== МУЗЫКАЛЬНЫЙ ПЛЕЕР =====
-var TRACKS=['track1.mp3','track2.mp3','track3.mp3','track4.mp3'];
+var TRACKS=['track1.mp3','track2.mp3','track3.mp3','track4.mp3','track5.mp3','track6.mp3','track7.mp3','track8.mp3','track9.mp3','track10.mp3','track11.mp3','track12.mp3','track13.mp3','track14.mp3'];
 var bgm=new Audio();
 bgm.volume=0.42;
 var musicStarted=false,musicMissing=false;
