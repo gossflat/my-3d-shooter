@@ -127,7 +127,7 @@ var st=new THREE.Mesh(new THREE.PlaneGeometry(1.4,TRACK_LEN+20),matStream);st.ro
 for(var i=0;i<5;i++){
   var g=new THREE.Group();
   [-1,1].forEach(function(s){var c=new THREE.Mesh(new THREE.BoxGeometry(0.35,2.8,0.45),matDark);c.position.set(s*(TRACK_W/2-0.1),1.4,0);g.add(c);});
-  var top=new THREE.Mesh(new THREE.BoxGeometry(TRACK_W,0.45,0.5),matDark);top.position.y=2.95;g.add(top);
+  var topBeam=new THREE.Mesh(new THREE.BoxGeometry(TRACK_W,0.45,0.5),matDark);topBeam.position.y=2.95;g.add(topBeam);
   g.position.z=6-i*18;S.add(g);
 }
 var CHARS=[
