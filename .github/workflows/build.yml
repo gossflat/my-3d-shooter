@@ -1,6 +1,6 @@
 name: Build LAN Battle APK
 on:
-  push: { branches: [ main, master ] }
+  push: { branches: [ main, master, lan-battle ] }
   workflow_dispatch:
 jobs:
   build:
