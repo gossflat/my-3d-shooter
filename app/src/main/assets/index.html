@@ -3,468 +3,902 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>3D Shooter</title>
+<title>Banana Sewer Run</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-  body { overflow: hidden; background: #87CEEB; font-family: Arial, sans-serif; }
+  body { overflow: hidden; background: #10201a; font-family: 'Segoe UI', Arial, sans-serif; }
   canvas { display: block; }
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(circle at center, transparent 55%, rgba(5,15,10,0.75) 100%);
+  }
   #hud {
-    position: fixed; top: 12px; left: 16px; right: 16px;
-    display: flex; justify-content: space-between;
-    color: #fff; font-weight: bold; font-size: 20px;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.6); pointer-events: none; z-index: 10;
+    position: fixed; top: 14px; left: 18px; right: 18px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    color: #fff; font-weight: 800; font-size: 22px;
+    text-shadow: 0 3px 0 rgba(0,0,0,0.45); pointer-events: none; z-index: 10;
   }
-  #crosshair {
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: 28px; height: 28px; pointer-events: none; z-index: 10;
+  .pill {
+    background: rgba(15, 30, 25, 0.72); padding: 8px 16px; border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.22); display: flex; align-items: center; gap: 8px;
+    backdrop-filter: blur(4px);
   }
-  #crosshair::before, #crosshair::after {
-    content: ""; position: absolute; background: #fff; box-shadow: 0 0 4px #000;
+  #comboText {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    color: #FFE66D; font-weight: 900; font-size: 24px;
+    text-shadow: 0 3px 0 #9e3b00; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 10;
   }
-  #crosshair::before { left: 13px; top: 2px; width: 2px; height: 24px; }
-  #crosshair::after { top: 13px; left: 2px; height: 2px; width: 24px; }
-  #joystick {
-    position: fixed; left: 30px; bottom: 30px; width: 130px; height: 130px;
-    border-radius: 50%; background: rgba(255,255,255,0.2);
-    border: 3px solid rgba(255,255,255,0.5); z-index: 20;
+  #swipeHint {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.75); font-size: 14px; font-weight: 600;
+    background: rgba(0,0,0,0.45); padding: 6px 14px; border-radius: 14px; pointer-events: none; z-index: 10;
   }
-  #stick {
-    position: absolute; left: 40px; top: 40px; width: 50px; height: 50px;
-    border-radius: 50%; background: rgba(255,255,255,0.75);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-  }
-  #fireBtn {
-    position: fixed; right: 35px; bottom: 35px; width: 100px; height: 100px;
-    border-radius: 50%; background: rgba(255, 60, 60, 0.85);
-    border: 4px solid #fff; color: #fff; font-weight: bold;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px; z-index: 20; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-  }
-  #fireBtn:active { transform: scale(0.92); background: rgba(255, 120, 40, 0.95); }
   .overlay {
-    position: fixed; inset: 0; background: rgba(15, 25, 40, 0.82);
+    position: fixed; inset: 0; background: radial-gradient(circle, rgba(18,42,34,0.88), rgba(5,12,10,0.96));
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: #fff; z-index: 50; text-align: center; padding: 20px;
   }
-  .overlay h1 { font-size: 36px; margin-bottom: 12px; color: #FFD166; text-shadow: 0 3px 0 #C1121F; }
-  .overlay p { font-size: 17px; margin-bottom: 18px; line-height: 1.5; max-width: 420px; }
-  .overlay button {
-    padding: 14px 38px; font-size: 22px; font-weight: bold; border: none;
-    border-radius: 14px; background: #06D6A0; color: #073B4C;
-    box-shadow: 0 5px 0 #048F6B; cursor: pointer;
+  .overlay h1 {
+    font-size: 38px; margin-bottom: 10px; color: #FFE135;
+    text-shadow: 0 4px 0 #7a4900, 0 8px 18px rgba(0,0,0,0.6); letter-spacing: 1px;
   }
-  .overlay button:active { transform: translateY(3px); box-shadow: 0 2px 0 #048F6B; }
+  .overlay h2 { font-size: 26px; color: #7CFF8A; margin-bottom: 10px; }
+  .overlay p { font-size: 16px; margin-bottom: 18px; line-height: 1.5; max-width: 420px; color: #d8f3dc; }
+  .overlay button {
+    padding: 15px 42px; font-size: 23px; font-weight: 900; border: none;
+    border-radius: 16px; background: linear-gradient(180deg, #FFE135, #FFB703);
+    color: #4a2c00; box-shadow: 0 6px 0 #b06d00, 0 10px 20px rgba(0,0,0,0.4);
+    cursor: pointer; text-transform: uppercase;
+  }
+  .overlay button:active { transform: translateY(4px); box-shadow: 0 2px 0 #b06d00; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
+<div id="vignette"></div>
 <div id="hud">
-  <div>❤️ <span id="hpText">100</span></div>
-  <div>⭐ <span id="scoreText">0</span></div>
+  <div class="pill">🍌 <span id="scoreText">0</span></div>
+  <div class="pill">💩 <span id="poopText">0</span></div>
 </div>
-<div id="crosshair"></div>
-<div id="joystick"><div id="stick"></div></div>
-<div id="fireBtn">🔥 ОГОНЬ</div>
+<div id="comboText"></div>
+<div id="swipeHint">← → полоса • ↑ прыжок • ↓ подкат</div>
 
 <div id="startOverlay" class="overlay">
-  <h1>МОНСТРЫ АТАКУЮТ!</h1>
-  <p>Левый джойстик — движение.<br>Свайп по экрану — обзор.<br>Кнопка 🔥 — стрельба.</p>
-  <button id="startBtn">В БОЙ!</button>
+  <h1>BANANA SEWER RUN</h1>
+  <p>Помоги банану с большими ушами убежать по канализации!<br>
+  Собирай 💩, уворачивайся от мусорных баков 🗑️ и труб.</p>
+  <p><b>Свайпы:</b> влево/вправо — манёвр, вверх — прыжок, вниз — подкат.</p>
+  <button id="startBtn">В ПУТЬ!</button>
 </div>
 
 <div id="gameOverOverlay" class="overlay hidden">
-  <h1>ТЕБЯ ПОБЕДИЛИ...</h1>
-  <p>Счёт: <span id="finalScore">0</span></p>
+  <h2>БАНАН ПОЙМАН! 💀</h2>
+  <p>Счёт: <b id="finalScore" style="color:#FFE135;font-size:22px">0</b><br>
+     Собрано какашек: <b id="finalPoop" style="color:#d4a373;font-size:22px">0</b></p>
   <button id="restartBtn">ЕЩЁ РАЗ</button>
 </div>
 
 <script src="three.min.js"></script>
 <script>
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87CEEB);
-scene.fog = new THREE.Fog(0x87CEEB, 25, 75);
+(function() {
+  // ===== СЦЕНА И РЕНДЕР =====
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x182c24);
+  scene.fog = new THREE.Fog(0x182c24, 18, 62);
 
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 200);
-camera.rotation.order = 'YXZ';
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 120);
+  camera.position.set(0, 4.4, 7.2);
+  camera.lookAt(0, 1.4, -6);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-document.body.appendChild(renderer.domElement);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+  document.body.appendChild(renderer.domElement);
 
-// Свет
-scene.add(new THREE.HemisphereLight(0xffffff, 0x44aa88, 0.9));
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-dirLight.position.set(20, 40, 15);
-scene.add(dirLight);
+  // ===== СВЕТ =====
+  const hemi = new THREE.HemisphereLight(0xa8ffd8, 0x1a2e24, 0.95);
+  scene.add(hemi);
 
-// Пол
-const floorMat = new THREE.MeshLambertMaterial({ color: 0x6BCB77 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
-floor.rotation.x = -Math.PI / 2;
-scene.add(floor);
+  const dirLight = new THREE.DirectionalLight(0xfff3c4, 1.05);
+  dirLight.position.set(6, 16, 6);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  dirLight.shadow.camera.near = 1;
+  dirLight.shadow.camera.far = 50;
+  dirLight.shadow.camera.left = -12;
+  dirLight.shadow.camera.right = 12;
+  dirLight.shadow.camera.top = 12;
+  dirLight.shadow.camera.bottom = -20;
+  scene.add(dirLight);
 
-// Разноцветные препятствия
-const colors = [0xFF6B6B, 0x4D96FF, 0xFFD93D, 0xC77DFF, 0xFF9F1C];
-for (let i = 0; i < 24; i++) {
-  const w = 1.5 + Math.random() * 2.5;
-  const h = 1.2 + Math.random() * 3.5;
-  const d = 1.5 + Math.random() * 2.5;
-  const box = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshLambertMaterial({ color: colors[i % colors.length] })
-  );
-  let bx, bz;
-  do {
-    bx = (Math.random() - 0.5) * 44;
-    bz = (Math.random() - 0.5) * 44;
-  } while (Math.hypot(bx, bz) < 6);
-  box.position.set(bx, h / 2, bz);
-  scene.add(box);
-}
+  const frontFill = new THREE.PointLight(0x66ffcc, 0.6, 35);
+  frontFill.position.set(0, 6, 4);
+  scene.add(frontFill);
 
-// Состояние игрока
-const player = { x: 0, z: 8, yaw: 0, pitch: 0, hp: 100, score: 0 };
-let gameActive = false;
+  // ===== ПРОЦЕДУРНЫЕ ТЕКСТУРЫ =====
+  function makeCanvasTex(w, h, drawFn, repeatX, repeatY) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    if (repeatX) tex.repeat.set(repeatX, repeatY || repeatX);
+    return tex;
+  }
 
-// Монстры
-const enemies = [];
-const enemyHitMeshes = [];
+  // Текстура пола канализации (плиты + мох)
+  const floorTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#2a4036'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 600; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(20,40,30,0.35)' : 'rgba(70,120,90,0.22)';
+      ctx.fillRect(Math.random()*w, Math.random()*h, 4 + Math.random()*10, 4 + Math.random()*10);
+    }
+    ctx.strokeStyle = '#182720'; ctx.lineWidth = 6;
+    ctx.strokeRect(0, 0, w, h);
+    ctx.beginPath(); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+  }, 8, 22);
 
-function createEnemy() {
-  const group = new THREE.Group();
-  const bodyColor = [0xE63946, 0x9B5DE5, 0xFF7B00][Math.floor(Math.random() * 3)];
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(1.3, 1.4, 1.1),
-    new THREE.MeshLambertMaterial({ color: bodyColor })
-  );
-  body.position.y = 0.9;
-  group.add(body);
+  // Текстура токсичной воды
+  const waterTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#1f8a4c'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {
+      ctx.fillStyle = 'rgba(120, 255, 140, 0.22)';
+      ctx.beginPath();
+      ctx.arc(Math.random()*w, Math.random()*h, 4 + Math.random()*14, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }, 3, 10);
 
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  [-0.3, 0.3].forEach(ex => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), eyeMat);
-    eye.position.set(ex, 1.15, -0.56);
-    group.add(eye);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), pupilMat);
-    pupil.position.set(ex, 1.15, -0.75);
-    group.add(pupil);
-  });
+  // Текстура стен канализации
+  const wallTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#324840'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#1b2923'; ctx.lineWidth = 4;
+    for (let y = 0; y < h; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      const off = (y / 32) % 2 === 0 ? 0 : 32;
+      for (let x = off; x < w; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = 'rgba(40, 120, 75, 0.25)';
+      ctx.fillRect(Math.random()*w, Math.random()*h, 12, 25);
+    }
+  }, 4, 12);
 
-  // Рожки
-  [-0.4, 0.4].forEach(hx => {
-    const horn = new THREE.Mesh(
-      new THREE.ConeGeometry(0.16, 0.5, 6),
-      new THREE.MeshLambertMaterial({ color: 0xFFD166 })
+  // Текстура мусорного бака
+  const binTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#3b6e5c'; ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 16) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(x, 0, 5, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(x + 5, 0, 4, h);
+    }
+    ctx.fillStyle = '#ffcc00';
+    ctx.fillRect(0, 44, w, 18);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText('SEWER', 34, 58);
+  }, 1, 1);
+
+  // ===== ОКРУЖЕНИЕ =====
+  const LANE_X = [-2.3, 0, 2.3];
+  const FLOOR_Y = 0;
+  const TRACK_WIDTH = 8.4;
+
+  // Пол-дорожка
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85, metalness: 0.1 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_WIDTH, 140), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.z = -55;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Боковые каналы с токсичной водой
+  const waterMat = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.25, metalness: 0.15, emissive: 0x0e4a22, emissiveIntensity: 0.55 });
+  [-1, 1].forEach(side => {
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 140), waterMat);
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(side * (TRACK_WIDTH / 2 + 2.75), -1.15, -55);
+    scene.add(water);
+
+    // Борт между дорожкой и водой
+    const curb = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 0.7, 140),
+      new THREE.MeshStandardMaterial({ color: 0x3d564b, roughness: 0.9 })
     );
-    horn.position.set(hx, 1.85, 0);
-    group.add(horn);
+    curb.position.set(side * (TRACK_WIDTH / 2 + 0.15), 0.15, -55);
+    scene.add(curb);
+
+    // Стена канализации
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9, 140), wallMat);
+    wall.position.set(side * (TRACK_WIDTH / 2 + 5.2), 3.2, -55);
+    scene.add(wall);
+
+    // Декоративные трубы вдоль стен
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x556b62, metalness: 0.65, roughness: 0.35 });
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 140, 12), pipeMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(side * (TRACK_WIDTH / 2 + 4.2), 3.8, -55);
+    scene.add(pipe);
   });
 
-  const angle = Math.random() * Math.PI * 2;
-  const dist = 18 + Math.random() * 12;
-  group.position.set(player.x + Math.cos(angle) * dist, 0, player.z + Math.sin(angle) * dist);
-  scene.add(group);
+  // Бегущие кольца/арки туннеля для ощущения скорости
+  const arches = [];
+  const archMat = new THREE.MeshStandardMaterial({ color: 0x293d34, roughness: 0.8 });
+  for (let i = 0; i < 8; i++) {
+    const archGroup = new THREE.Group();
+    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(TRACK_WIDTH + 2, 0.55, 0.7), archMat);
+    topBeam.position.y = 5.4;
+    archGroup.add(topBeam);
 
-  const e = {
-    group,
-    hp: 3,
-    speed: 2.2 + Math.random() * 1.3,
-    lastHitTime: 0,
-    phase: Math.random() * 10
-  };
-  group.userData.enemyRef = e;
-  group.traverse(child => {
-    if (child.isMesh) {
-      child.userData.enemyRef = e;
-      enemyHitMeshes.push(child);
-    }
-  });
-  enemies.push(e);
-}
+    [-1, 1].forEach(side => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.4, 0.7), archMat);
+      pillar.position.set(side * (TRACK_WIDTH / 2 + 0.6), 2.7, 0);
+      archGroup.add(pillar);
 
-function removeEnemy(e) {
-  scene.remove(e.group);
-  const idx = enemies.indexOf(e);
-  if (idx >= 0) enemies.splice(idx, 1);
-  for (let i = enemyHitMeshes.length - 1; i >= 0; i--) {
-    if (enemyHitMeshes[i].userData.enemyRef === e) enemyHitMeshes.splice(i, 1);
-  }
-}
-
-// Частицы / трассеры
-const particles = [];
-function spawnBurst(pos, color) {
-  const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
-  for (let i = 0; i < 10; i++) {
-    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color }));
-    mesh.position.copy(pos);
-    scene.add(mesh);
-    particles.push({
-      mesh,
-      vx: (Math.random() - 0.5) * 6,
-      vy: Math.random() * 5 + 1,
-      vz: (Math.random() - 0.5) * 6,
-      life: 0.45
+      // Светящийся фонарь на столбе
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0x88ffbb })
+      );
+      lamp.position.set(side * (TRACK_WIDTH / 2 + 0.1), 4.5, 0.35);
+      archGroup.add(lamp);
     });
+
+    archGroup.position.z = -i * 16;
+    scene.add(archGroup);
+    arches.push(archGroup);
   }
-}
 
-const tracers = [];
-function spawnTracer(start, end) {
-  const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
-  const mat = new THREE.LineBasicMaterial({ color: 0xFFE66D, transparent: true, opacity: 0.9 });
-  const line = new THREE.Line(geo, mat);
-  scene.add(line);
-  tracers.push({ line, life: 0.07 });
-}
+  // ===== ПЕРСОНАЖ: БАНАН С БОЛЬШИМИ УШАМИ =====
+  const banana = new THREE.Group();
 
-// Управление
-let moveX = 0, moveY = 0;
-let firing = false;
-let lastShot = 0;
+  // Изогнутое тело банана из сегментов
+  const bananaMat = new THREE.MeshStandardMaterial({ color: 0xFFE135, roughness: 0.35, metalness: 0.05 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.7 });
 
-// Джойстик
-const joy = document.getElementById('joystick');
-const stick = document.getElementById('stick');
-let joyTouchId = null, joyCenterX = 0, joyCenterY = 0;
+  const curvePts = [
+    new THREE.Vector3(-0.42, 0.28, 0),
+    new THREE.Vector3(-0.34, 0.72, 0),
+    new THREE.Vector3(0.0, 0.96, 0),
+    new THREE.Vector3(0.36, 0.74, 0),
+    new THREE.Vector3(0.45, 0.30, 0)
+  ];
+  const bananaCurve = new THREE.CatmullRomCurve3(curvePts);
+  const bodyMeshes = [];
+  const segCount = 15;
+  for (let i = 0; i <= segCount; i++) {
+    const t = i / segCount;
+    const p = bananaCurve.getPoint(t);
+    // Толщина: толще в центре, тоньше к концам
+    const radius = 0.16 + Math.sin(t * Math.PI) * 0.22;
+    const seg = new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 12, 10),
+      (i < 2 || i > segCount - 2) ? tipMat : bananaMat
+    );
+    seg.position.copy(p);
+    seg.castShadow = true;
+    banana.add(seg);
+    bodyMeshes.push(seg);
+  }
 
-joy.addEventListener('touchstart', e => {
-  e.preventDefault();
-  const t = e.changedTouches[0];
-  joyTouchId = t.identifier;
-  const rect = joy.getBoundingClientRect();
-  joyCenterX = rect.left + rect.width / 2;
-  joyCenterY = rect.top + rect.height / 2;
-}, { passive: false });
+  // Большие уши (снаружи жёлтые, внутри розовые)
+  const earOuterMat = new THREE.MeshStandardMaterial({ color: 0xFFD21F, roughness: 0.4 });
+  const earInnerMat = new THREE.MeshStandardMaterial({ color: 0xFF8FA3, roughness: 0.5 });
 
-window.addEventListener('touchmove', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === joyTouchId) {
-      let dx = t.clientX - joyCenterX;
-      let dy = t.clientY - joyCenterY;
-      const maxR = 48;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) { dx = dx / dist * maxR; dy = dy / dist * maxR; }
-      stick.style.transform = `translate(${dx}px, ${dy}px)`;
-      moveX = dx / maxR;
-      moveY = -dy / maxR;
+  [-1, 1].forEach(side => {
+    const earGroup = new THREE.Group();
+    const outer = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), earOuterMat);
+    outer.scale.set(0.35, 1.15, 0.85);
+    outer.castShadow = true;
+    earGroup.add(outer);
+
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), earInnerMat);
+    inner.scale.set(0.25, 1.0, 0.7);
+    inner.position.x = side * 0.08;
+    earGroup.add(inner);
+
+    earGroup.position.set(side * 0.52, 0.85, 0.05);
+    earGroup.rotation.z = side * -0.35;
+    earGroup.rotation.y = side * -0.25;
+    earGroup.name = side < 0 ? 'earL' : 'earR';
+    banana.add(earGroup);
+  });
+
+  // Глаза и мордочка
+  const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  [-0.17, 0.17].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), eyeWhiteMat);
+    eye.position.set(ex, 0.68, 0.31);
+    banana.add(eye);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), pupilMat);
+    pupil.position.set(ex, 0.68, 0.39);
+    banana.add(pupil);
+  });
+
+  // Румянец / улыбка
+  const blushMat = new THREE.MeshBasicMaterial({ color: 0xFF7B8E });
+  [-0.27, 0.27].forEach(bx => {
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), blushMat);
+    blush.position.set(bx, 0.56, 0.30);
+    blush.scale.set(1.2, 0.6, 0.4);
+    banana.add(blush);
+  });
+
+  // Лапки-кроссовки
+  const legMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xE63946, roughness: 0.4 });
+  const legs = [];
+  [-0.18, 0.18].forEach(lx => {
+    const legGroup = new THREE.Group();
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 8), legMat);
+    leg.position.y = 0.14;
+    legGroup.add(leg);
+
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.26), shoeMat);
+    shoe.position.set(0, 0.05, -0.05);
+    shoe.castShadow = true;
+    legGroup.add(shoe);
+
+    legGroup.position.set(lx, 0.25, 0.02);
+    banana.add(legGroup);
+    legs.push(legGroup);
+  });
+
+  banana.position.set(0, FLOOR_Y, 0);
+  scene.add(banana);
+
+  // ===== ФАБРИКИ ОБЪЕКТОВ =====
+  function createPoop() {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: 0x7a3e18, roughness: 0.25, metalness: 0.1 });
+    const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), mat);
+    p1.scale.set(1.25, 0.65, 1.25); p1.position.y = 0.16;
+    const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), mat);
+    p2.scale.set(1.15, 0.7, 1.15); p2.position.set(0.04, 0.40, -0.03);
+    const p3 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 10), mat);
+    p3.position.set(-0.03, 0.64, 0.02); p3.rotation.z = 0.18;
+    g.add(p1, p2, p3);
+
+    // Глазки для мультяшности
+    [-0.09, 0.09].forEach(ex => {
+      const ew = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      ew.position.set(ex, 0.40, 0.20);
+      g.add(ew);
+      const ep = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+      ep.position.set(ex, 0.40, 0.245);
+      g.add(ep);
+    });
+    g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+    return g;
+  }
+
+  function createTrashBin() {
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ map: binTex, roughness: 0.45, metalness: 0.45 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x4f6359, roughness: 0.35, metalness: 0.75 });
+
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.66, 2.05, 16), bodyMat);
+    body.position.y = 1.025;
+    body.castShadow = true;
+    g.add(body);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.08, 8, 18), metalMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 2.05;
+    g.add(rim);
+
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.82, 0.16, 16), metalMat);
+    lid.position.y = 2.14;
+    lid.castShadow = true;
+    g.add(lid);
+
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 6, 12, Math.PI), metalMat);
+    handle.position.y = 2.22;
+    g.add(handle);
+
+    return g;
+  }
+
+  function createLowBarrier() {
+    // Низкая решётка / куча мусора, через которую можно перепрыгнуть
+    const g = new THREE.Group();
+    const barMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.8 });
+    const grate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.55), barMat);
+    grate.position.y = 0.36;
+    grate.castShadow = true;
+    g.add(grate);
+
+    const slimeMat = new THREE.MeshStandardMaterial({ color: 0x4cd964, roughness: 0.3, emissive: 0x154d22 });
+    const slime = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), slimeMat);
+    slime.scale.set(1.2, 0.45, 0.55);
+    slime.position.y = 0.68;
+    g.add(slime);
+    return g;
+  }
+
+  function createOverheadPipe() {
+    // Верхняя труба: под ней нужно проехать в подкате
+    const g = new THREE.Group();
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x607d70, metalness: 0.6, roughness: 0.3 });
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.1, 14), pipeMat);
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.y = 2.15;
+    pipe.castShadow = true;
+    g.add(pipe);
+
+    const valve = new THREE.Mesh(
+      new THREE.TorusGeometry(0.3, 0.07, 8, 14),
+      new THREE.MeshStandardMaterial({ color: 0xE63946, metalness: 0.3, roughness: 0.4 })
+    );
+    valve.position.set(0, 2.15, 0.2);
+    g.add(valve);
+    return g;
+  }
+
+  // ===== ЧАСТИЦЫ И ЗВУК =====
+  const particles = [];
+  const particleGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+  function burst(pos, colorHex, count) {
+    for (let i = 0; i < (count || 10); i++) {
+      const m = new THREE.Mesh(particleGeo, new THREE.MeshBasicMaterial({ color: colorHex }));
+      m.position.copy(pos);
+      scene.add(m);
+      particles.push({
+        mesh: m,
+        vx: (Math.random() - 0.5) * 6,
+        vy: Math.random() * 5 + 1.5,
+        vz: (Math.random() - 0.5) * 6,
+        life: 0.5
+      });
     }
   }
-}, { passive: false });
 
-window.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === joyTouchId) {
-      joyTouchId = null;
-      moveX = 0; moveY = 0;
-      stick.style.transform = 'translate(0px, 0px)';
+  // Простой синтезатор звуков (Web Audio)
+  let audioCtx = null;
+  function playTone(freq, dur, type, vol) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  function sfxJump() { playTone(360, 0.16, 'square', 0.09); setTimeout(() => playTone(540, 0.12, 'square', 0.08), 60); }
+  function sfxSlide() { playTone(190, 0.18, 'sawtooth', 0.08); }
+  function sfxPoop() { playTone(740, 0.09, 'triangle', 0.12); setTimeout(() => playTone(980, 0.11, 'triangle', 0.1), 55); }
+  function sfxHit() { playTone(130, 0.4, 'sawtooth', 0.18); setTimeout(() => playTone(85, 0.45, 'sawtooth', 0.18), 100); }
+
+  // ===== ИГРОВЫЕ ПЕРЕМЕННЫЕ =====
+  const player = {
+    lane: 1,
+    x: 0,
+    y: FLOOR_Y,
+    vy: 0,
+    jumping: false,
+    sliding: false,
+    slideTimer: 0,
+    score: 0,
+    poopCount: 0,
+    speed: 16.5,
+    runPhase: 0
+  };
+
+  let gameActive = false;
+  let poopItems = [];
+  let obstacles = [];
+  let spawnDist = 0;
+  let elapsed = 0;
+
+  const scoreEl = document.getElementById('scoreText');
+  const poopEl = document.getElementById('poopText');
+  const comboEl = document.getElementById('comboText');
+
+  function updateHUD() {
+    scoreEl.textContent = Math.floor(player.score);
+    poopEl.textContent = player.poopCount;
+  }
+
+  function showCombo(msg) {
+    comboEl.textContent = msg;
+    comboEl.style.opacity = '1';
+    clearTimeout(showCombo._t);
+    showCombo._t = setTimeout(() => { comboEl.style.opacity = '0'; }, 650);
+  }
+
+  // ===== УПРАВЛЕНИЕ (СВАЙПЫ + КЛАВИАТУРА) =====
+  function moveLane(dir) {
+    if (!gameActive) return;
+    const next = Math.max(0, Math.min(2, player.lane + dir));
+    if (next !== player.lane) {
+      player.lane = next;
+      playTone(300 + next * 40, 0.07, 'sine', 0.07);
     }
   }
-});
 
-// Обзор свайпом (кроме зон UI)
-let lookTouchId = null, lastLookX = 0, lastLookY = 0;
-renderer.domElement.addEventListener('touchstart', e => {
-  if (!gameActive) return;
-  const t = e.changedTouches[0];
-  lookTouchId = t.identifier;
-  lastLookX = t.clientX;
-  lastLookY = t.clientY;
-}, { passive: false });
+  function doJump() {
+    if (!gameActive || player.jumping) return;
+    player.jumping = true;
+    player.sliding = false;
+    player.vy = 11.8;
+    sfxJump();
+    burst(new THREE.Vector3(player.x, 0.15, 0), 0x7bffb2, 6);
+  }
 
-renderer.domElement.addEventListener('touchmove', e => {
-  if (!gameActive) return;
-  for (const t of e.changedTouches) {
-    if (t.identifier === lookTouchId) {
-      const dx = t.clientX - lastLookX;
-      const dy = t.clientY - lastLookY;
-      lastLookX = t.clientX;
-      lastLookY = t.clientY;
-      player.yaw -= dx * 0.005;
-      player.pitch -= dy * 0.005;
-      player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch));
+  function doSlide() {
+    if (!gameActive) return;
+    if (player.jumping) {
+      player.vy = -14;
     }
+    player.sliding = true;
+    player.slideTimer = 0.62;
+    sfxSlide();
   }
-}, { passive: false });
 
-renderer.domElement.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === lookTouchId) lookTouchId = null;
-  }
-});
+  // Свайпы
+  let touchStartX = 0, touchStartY = 0, touchStartTime = 0, swipeHandled = false;
+  const SWIPE_DIST = 34;
 
-// Огонь
-const fireBtn = document.getElementById('fireBtn');
-fireBtn.addEventListener('touchstart', e => { e.preventDefault(); firing = true; }, { passive: false });
-fireBtn.addEventListener('touchend', e => { e.preventDefault(); firing = false; }, { passive: false });
-fireBtn.addEventListener('touchcancel', () => { firing = false; });
-fireBtn.addEventListener('mousedown', () => { firing = true; });
-window.addEventListener('mouseup', () => { firing = false; });
+  window.addEventListener('touchstart', e => {
+    if (!gameActive) return;
+    const t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchStartTime = performance.now();
+    swipeHandled = false;
+  }, { passive: false });
 
-// Стрельба
-const raycaster = new THREE.Raycaster();
-function shoot() {
-  const camDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-  raycaster.set(camera.position, camDir);
-  const hits = raycaster.intersectObjects(enemyHitMeshes, false);
-
-  const gunStart = camera.position.clone().add(
-    new THREE.Vector3(0.3, -0.25, -0.6).applyQuaternion(camera.quaternion)
-  );
-
-  if (hits.length > 0 && hits[0].distance < 60) {
-    const hit = hits[0];
-    const enemy = hit.object.userData.enemyRef;
-    spawnTracer(gunStart, hit.point);
-    spawnBurst(hit.point, 0xFFE66D);
-    if (enemy) {
-      enemy.hp -= 1;
-      if (enemy.hp <= 0) {
-        spawnBurst(enemy.group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0xE63946);
-        removeEnemy(enemy);
-        player.score += 100;
-        updateHUD();
+  window.addEventListener('touchmove', e => {
+    if (!gameActive || swipeHandled) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > SWIPE_DIST || Math.abs(dy) > SWIPE_DIST) {
+      swipeHandled = true;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        moveLane(dx > 0 ? 1 : -1);
+      } else {
+        if (dy < 0) doJump();
+        else doSlide();
       }
     }
-  } else {
-    const missPoint = camera.position.clone().add(camDir.multiplyScalar(40));
-    spawnTracer(gunStart, missPoint);
-  }
-}
+  }, { passive: false });
 
-function updateHUD() {
-  document.getElementById('hpText').textContent = Math.max(0, Math.floor(player.hp));
-  document.getElementById('scoreText').textContent = player.score;
-}
+  // Клавиатура (для отладки/эмуляторов)
+  window.addEventListener('keydown', e => {
+    if (!gameActive) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
+    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') doJump();
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') doSlide();
+  });
 
-// Старт / рестарт
-function startGame() {
-  // Очистка
-  enemies.slice().forEach(removeEnemy);
-  particles.slice().forEach(p => scene.remove(p.mesh));
-  particles.length = 0;
-  tracers.slice().forEach(t => scene.remove(t.line));
-  tracers.length = 0;
+  // ===== СПАВН ПРЕПЯТСТВИЙ И КАКАШЕК =====
+  function spawnRow() {
+    const z = -78;
+    const pattern = Math.floor(Math.random() * 5);
 
-  player.x = 0; player.z = 8; player.yaw = 0; player.pitch = 0;
-  player.hp = 100; player.score = 0;
-  firing = false; moveX = 0; moveY = 0;
-  updateHUD();
-
-  for (let i = 0; i < 6; i++) createEnemy();
-  gameActive = true;
-  document.getElementById('startOverlay').classList.add('hidden');
-  document.getElementById('gameOverOverlay').classList.add('hidden');
-}
-
-document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('restartBtn').addEventListener('click', startGame);
-
-// Игровой цикл
-let lastTime = performance.now();
-let spawnTimer = 0;
-let hurtTimer = 0;
-
-function animate(now) {
-  requestAnimationFrame(animate);
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
-
-  if (gameActive) {
-    // Движение игрока
-    const speed = 7.5;
-    const forwardX = -Math.sin(player.yaw);
-    const forwardZ = -Math.cos(player.yaw);
-    const rightX = Math.cos(player.yaw);
-    const rightZ = -Math.sin(player.yaw);
-
-    player.x += (forwardX * moveY + rightX * moveX) * speed * dt;
-    player.z += (forwardZ * moveY + rightZ * moveX) * speed * dt;
-    player.x = Math.max(-36, Math.min(36, player.x));
-    player.z = Math.max(-36, Math.min(36, player.z));
-
-    camera.position.set(player.x, 1.75, player.z);
-    camera.rotation.y = player.yaw;
-    camera.rotation.x = player.pitch;
-
-    // Спавн новых врагов
-    spawnTimer += dt;
-    if (spawnTimer > 1.8 && enemies.length < 11) {
-      spawnTimer = 0;
-      createEnemy();
+    // Сначала иногда спавним дорожку какашек
+    if (Math.random() < 0.8) {
+      const pLane = Math.floor(Math.random() * 3);
+      const arc = Math.random() < 0.35;
+      const count = 5;
+      for (let i = 0; i < count; i++) {
+        const item = createPoop();
+        item.position.set(
+          LANE_X[pLane],
+          arc ? 0.55 + Math.sin((i / (count - 1)) * Math.PI) * 1.5 : 0.55,
+          z - i * 2.2
+        );
+        item.userData.baseY = item.position.y;
+        scene.add(item);
+        poopItems.push(item);
+      }
     }
 
-    // Враги
-    hurtTimer -= dt;
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      const dx = player.x - e.group.position.x;
-      const dz = player.z - e.group.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist > 0.1) {
-        e.group.position.x += (dx / dist) * e.speed * dt;
-        e.group.position.z += (dz / dist) * e.speed * dt;
+    // Препятствия
+    if (pattern === 0) {
+      // Один бак в случайной полосе
+      const lane = Math.floor(Math.random() * 3);
+      const bin = createTrashBin();
+      bin.position.set(LANE_X[lane], 0, z);
+      bin.userData.type = 'tall';
+      scene.add(bin);
+      obstacles.push(bin);
+    } else if (pattern === 1) {
+      // Два бака, одна полоса свободна
+      const freeLane = Math.floor(Math.random() * 3);
+      for (let l = 0; l < 3; l++) {
+        if (l === freeLane) continue;
+        const bin = createTrashBin();
+        bin.position.set(LANE_X[l], 0, z);
+        bin.userData.type = 'tall';
+        scene.add(bin);
+        obstacles.push(bin);
       }
-      e.group.position.y = Math.abs(Math.sin(now * 0.008 + e.phase)) * 0.25;
-      e.group.lookAt(player.x, e.group.position.y + 1, player.z);
+    } else if (pattern === 2) {
+      // Низкая решётка на 1-2 полосах — прыжок
+      const lanes = Math.random() < 0.5 ? [Math.floor(Math.random() * 3)] : [0, 1, 2];
+      lanes.forEach(l => {
+        const bar = createLowBarrier();
+        bar.position.set(LANE_X[l], 0, z);
+        bar.userData.type = 'low';
+        scene.add(bar);
+        obstacles.push(bar);
+      });
+    } else if (pattern === 3) {
+      // Верхняя труба — подкат
+      const lanes = Math.random() < 0.55 ? [0, 1, 2] : [Math.floor(Math.random() * 3)];
+      lanes.forEach(l => {
+        const pipe = createOverheadPipe();
+        pipe.position.set(LANE_X[l], 0, z);
+        pipe.userData.type = 'high';
+        scene.add(pipe);
+        obstacles.push(pipe);
+      });
+    } else {
+      // Комбо: 1 бак + труба на другой полосе
+      const binLane = Math.floor(Math.random() * 3);
+      const pipeLane = (binLane + 1 + Math.floor(Math.random() * 2)) % 3;
+      const bin = createTrashBin();
+      bin.position.set(LANE_X[binLane], 0, z);
+      bin.userData.type = 'tall';
+      scene.add(bin);
+      obstacles.push(bin);
 
-      if (dist < 1.7 && hurtTimer <= 0) {
-        player.hp -= 12;
-        hurtTimer = 0.7;
-        updateHUD();
-        if (player.hp <= 0) {
-          player.hp = 0;
-          gameActive = false;
-          updateHUD();
-          document.getElementById('finalScore').textContent = player.score;
-          document.getElementById('gameOverOverlay').classList.remove('hidden');
+      const pipe = createOverheadPipe();
+      pipe.position.set(LANE_X[pipeLane], 0, z - 6);
+      pipe.userData.type = 'high';
+      scene.add(pipe);
+      obstacles.push(pipe);
+    }
+  }
+
+  // ===== СБРОС И СТАРТ =====
+  function clearLevel() {
+    poopItems.forEach(p => scene.remove(p));
+    poopItems = [];
+    obstacles.forEach(o => scene.remove(o));
+    obstacles = [];
+    particles.forEach(p => scene.remove(p.mesh));
+    particles = [];
+
+    player.lane = 1;
+    player.x = 0;
+    player.y = FLOOR_Y;
+    player.vy = 0;
+    player.jumping = false;
+    player.sliding = false;
+    player.slideTimer = 0;
+    player.score = 0;
+    player.poopCount = 0;
+    player.speed = 16.5;
+    player.runPhase = 0;
+    spawnDist = 18;
+    elapsed = 0;
+
+    banana.rotation.set(0, 0, 0);
+    banana.scale.set(1, 1, 1);
+    updateHUD();
+  }
+
+  function startGame() {
+    clearLevel();
+    gameActive = true;
+    document.getElementById('startOverlay').classList.add('hidden');
+    document.getElementById('gameOverOverlay').classList.add('hidden');
+  }
+
+  function gameOver() {
+    gameActive = false;
+    sfxHit();
+    burst(new THREE.Vector3(player.x, 1.0, 0), 0xFFE135, 18);
+    document.getElementById('finalScore').textContent = Math.floor(player.score);
+    document.getElementById('finalPoop').textContent = player.poopCount;
+    document.getElementById('gameOverOverlay').classList.remove('hidden');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', startGame);
+
+  // ===== ИГРОВОЙ ЦИКЛ =====
+  let lastTime = performance.now();
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min((now - lastTime) / 1000, 0.045);
+    lastTime = now;
+
+    // Анимация окружения (всегда)
+    arches.forEach(a => {
+      if (gameActive) {
+        a.position.z += player.speed * dt;
+        if (a.position.z > 14) a.position.z -= 16 * arches.length;
+      }
+    });
+
+    // Пульсация воды
+    waterTex.offset.y -= dt * (gameActive ? 0.9 : 0.2);
+
+    if (gameActive) {
+      elapsed += dt;
+      player.score += player.speed * dt * 1.9;
+      player.speed = Math.min(34, 16.5 + elapsed * 0.38);
+      updateHUD();
+
+      // Плавный переход по полосе
+      const targetX = LANE_X[player.lane];
+      player.x += (targetX - player.x) * Math.min(1, dt * 15);
+
+      // Прыжок / гравитация
+      if (player.jumping) {
+        player.vy -= 31 * dt;
+        player.y += player.vy * dt;
+        if (player.y <= FLOOR_Y) {
+          player.y = FLOOR_Y;
+          player.vy = 0;
+          player.jumping = false;
+          burst(new THREE.Vector3(player.x, 0.12, 0), 0x7bffb2, 5);
         }
       }
+
+      // Слайд
+      if (player.sliding) {
+        player.slideTimer -= dt;
+        if (player.slideTimer <= 0) player.sliding = false;
+      }
+
+      // Позиция и анимация банана
+      banana.position.set(player.x, player.y, 0);
+      player.runPhase += dt * (12 + player.speed * 0.25);
+
+      if (player.sliding) {
+        banana.rotation.x = -0.95;
+        banana.scale.set(1.08, 0.52, 1.15);
+        banana.position.y = 0.32;
+      } else if (player.jumping) {
+        banana.rotation.x = -0.25;
+        banana.rotation.z = Math.sin(now * 0.01) * 0.15;
+        banana.scale.set(1, 1, 1);
+      } else {
+        banana.rotation.x = -0.08;
+        banana.rotation.z = (targetX - player.x) * -0.22;
+        banana.position.y += Math.abs(Math.sin(player.runPhase)) * 0.14;
+        banana.scale.set(1, 1 + Math.sin(player.runPhase * 2) * 0.04, 1);
+      }
+
+      // Бег лапками и махание ушами
+      legs[0].rotation.x = Math.sin(player.runPhase) * 0.85;
+      legs[1].rotation.x = Math.sin(player.runPhase + Math.PI) * 0.85;
+      const earL = banana.getObjectByName('earL');
+      const earR = banana.getObjectByName('earR');
+      if (earL && earR) {
+        const flap = Math.sin(player.runPhase * 1.4) * 0.28 + (player.jumping ? 0.45 : 0);
+        earL.rotation.z = 0.35 + flap;
+        earR.rotation.z = -0.35 - flap;
+      }
+
+      // Камера следует за игроком с лёгким наклоном
+      camera.position.x += (player.x * 0.48 - camera.position.x) * Math.min(1, dt * 7);
+      const targetCamY = 4.3 + (player.jumping ? player.y * 0.28 : 0);
+      camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 8);
+      camera.lookAt(player.x * 0.4, 1.4 + player.y * 0.3, -9);
+
+      // Спавн рядов
+      spawnDist += player.speed * dt;
+      if (spawnDist >= 11.5) {
+        spawnDist = 0;
+        spawnRow();
+      }
+
+      // Обновление какашек
+      for (let i = poopItems.length - 1; i >= 0; i--) {
+        const p = poopItems[i];
+        p.position.z += player.speed * dt;
+        p.rotation.y += dt * 3.2;
+        p.position.y = p.userData.baseY + Math.sin(now * 0.006 + p.position.z) * 0.12;
+
+        // Сбор
+        const dz = Math.abs(p.position.z);
+        const dx = Math.abs(p.position.x - player.x);
+        const dy = Math.abs((p.position.y - 0.4) - (player.y + 0.55));
+        if (dz < 1.0 && dx < 0.95 && dy < 1.25) {
+          player.poopCount++;
+          player.score += 25;
+          sfxPoop();
+          burst(p.position.clone(), 0x9c5221, 8);
+          showCombo('+25 💩');
+          scene.remove(p);
+          poopItems.splice(i, 1);
+          updateHUD();
+          continue;
+        }
+        if (p.position.z > 12) {
+          scene.remove(p);
+          poopItems.splice(i, 1);
+        }
+      }
+
+      // Обновление препятствий и коллизии
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.position.z += player.speed * dt;
+        if (o.position.z > 12) {
+          scene.remove(o);
+          obstacles.splice(i, 1);
+          continue;
+        }
+
+        // Коллизия по Z
+        if (Math.abs(o.position.z) < 0.92) {
+          const dx = Math.abs(o.position.x - player.x);
+          if (dx < 1.05) {
+            const type = o.userData.type;
+            let hit = false;
+            if (type === 'tall') hit = true;
+            else if (type === 'low') hit = player.y < 0.85 && !player.sliding;
+            else if (type === 'high') hit = !player.sliding;
+
+            if (hit) {
+              gameOver();
+              break;
+            }
+          }
+        }
+      }
+    } else {
+      // Лёгкая анимация ожидания
+      banana.rotation.y = Math.sin(now * 0.002) * 0.25;
+      legs[0].rotation.x = 0;
+      legs[1].rotation.x = 0;
     }
 
-    // Стрельба
-    if (firing && now - lastShot > 140) {
-      lastShot = now;
-      shoot();
+    // Обновление частиц
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.vy -= 13 * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.rotation.x += dt * 6;
+      p.mesh.rotation.y += dt * 5;
+      if (p.life <= 0) {
+        scene.remove(p.mesh);
+        particles.splice(i, 1);
+      }
     }
+
+    renderer.render(scene, camera);
   }
 
-  // Обновление частиц
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.life -= dt;
-    p.vy -= 12 * dt;
-    p.mesh.position.x += p.vx * dt;
-    p.mesh.position.y += p.vy * dt;
-    p.mesh.position.z += p.vz * dt;
-    if (p.life <= 0) {
-      scene.remove(p.mesh);
-      particles.splice(i, 1);
-    }
-  }
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 
-  // Обновление трассеров
-  for (let i = tracers.length - 1; i >= 0; i--) {
-    const tr = tracers[i];
-    tr.life -= dt;
-    if (tr.life <= 0) {
-      scene.remove(tr.line);
-      tracers.splice(i, 1);
-    }
-  }
-
-  renderer.render(scene, camera);
-}
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-requestAnimationFrame(animate);
+  // Предзаполним сцену для красивого фона меню
+  clearLevel();
+  requestAnimationFrame(animate);
+})();
 </script>
 </body>
 </html>
