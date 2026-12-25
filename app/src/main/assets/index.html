@@ -1273,5 +1273,80 @@ clr();requestAnimationFrame(loop);
   setTimeout(clean,150);setTimeout(clean,700);setTimeout(clean,1500);
 })();
 </script>
+<style>
+#rouletteOv{position:fixed;inset:0;background:rgba(4,10,7,0.97);z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:16px}
+#rouletteOv.show{display:flex}
+#rTitle{font-size:21px;font-weight:900;color:#FFE135;margin-bottom:16px;text-shadow:0 3px 0 #7a4900;text-align:center}
+#rWindow{width:100%;max-width:420px;height:112px;overflow:hidden;position:relative;border:3px solid #FFE135;border-radius:14px;background:#12261d;box-shadow:0 0 24px rgba(255,225,53,0.25)}
+#rWindow:before,#rWindow:after{content:"";position:absolute;top:0;bottom:0;width:70px;z-index:2;pointer-events:none}
+#rWindow:before{left:0;background:linear-gradient(90deg,#12261d 0%,transparent 100%)}
+#rWindow:after{right:0;background:linear-gradient(270deg,#12261d 0%,transparent 100%)}
+#rPointer{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#FF3B3B;z-index:3;transform:translateX(-50%);box-shadow:0 0 8px #ff3b3b}
+#rStrip{display:flex;align-items:center;height:100%;will-change:transform}
+.r-item{flex:0 0 76px;height:92px;margin:0 4px;border-radius:10px;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center}
+.r-item .ri{font-size:28px;display:block;margin-bottom:4px}
+.r-item.win{border-color:#FFE135;background:rgba(255,225,53,0.22);color:#FFE135}
+#rResult{font-size:19px;font-weight:900;color:#7CFF8A;margin-top:18px;min-height:26px;text-align:center}
+#rBtn{margin-top:16px;padding:14px 40px;border:none;border-radius:14px;font-size:18px;font-weight:900;background:linear-gradient(180deg,#FFE135,#FFB703);color:#4a2c00;box-shadow:0 5px 0 #b06d00;display:none}
+</style>
+<div id="rouletteOv">
+  <div id="rTitle">ОТКРЫТИЕ ЯЩИКА 🎁</div>
+  <div id="rWindow"><div id="rPointer"></div><div id="rStrip"></div></div>
+  <div id="rResult"></div>
+  <button id="rBtn" type="button">ЗАБРАТЬ</button>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById('rouletteOv'),strip=document.getElementById('rStrip'),res=document.getElementById('rResult'),rbtn=document.getElementById('rBtn'),rtitle=document.getElementById('rTitle');
+  window.openCrate=function(e){
+    if(e)e.preventDefault();
+    if(!window.save||save.bank<35){if(typeof tone==='function')tone(160,90,0.15,'sawtooth',0.12);return;}
+    save.bank-=35;
+    var pool=(typeof ACC_DEFS!=='undefined'?ACC_DEFS:[]).filter(function(a){return a.id!=='cap'&&a.id!=='phones';});
+    var locked=pool.filter(function(a){return a.id!=='none'&&save.owned.indexOf(a.id)<0;});
+    if(locked.length===0){
+      save.bank+=15;if(typeof saveGame==='function')saveGame();if(typeof refreshUILabels==='function')refreshUILabels();
+      if(typeof tone==='function')tone(520,660,0.12,'triangle',0.1);
+      var cm=document.getElementById('crateMsg');if(cm)cm.textContent='Все аксессуары есть! +15 💩';
+      return;
+    }
+    var target=locked[Math.floor(Math.random()*locked.length)];
+    var items=[];for(var i=0;i<38;i++)items.push(pool[Math.floor(Math.random()*pool.length)]);
+    var targetIdx=30;items[targetIdx]=target;
+    strip.innerHTML='';strip.style.transition='none';strip.style.transform='translateX(0px)';
+    items.forEach(function(it){
+      var d=document.createElement('div');d.className='r-item';
+      d.innerHTML='<span class="ri">'+it.icon+'</span>'+it.name;
+      strip.appendChild(d);
+    });
+    res.textContent='';rbtn.style.display='none';rtitle.textContent='КРУТИМ РУЛЕТКУ...';
+    ov.classList.add('show');
+    var w=window.innerWidth||360, itemW=84;
+    var targetCenter=targetIdx*itemW+itemW/2;
+    var shift=Math.max(0,targetCenter-w/2);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        strip.style.transition='transform 2.6s cubic-bezier(0.12,0.8,0.12,1)';
+        strip.style.transform='translateX(-'+shift+'px)';
+      });
+    });
+    if(typeof tone==='function'){tone(420,620,0.3,'triangle',0.08);setTimeout(function(){tone(520,760,0.35,'triangle',0.08);},400);}
+    setTimeout(function(){
+      var winEl=strip.children[targetIdx];
+      if(winEl)winEl.classList.add('win');
+      save.owned.push(target.id);save.equipped=target.id;
+      if(typeof applyEquippedAcc==='function')applyEquippedAcc();
+      if(typeof saveGame==='function')saveGame();
+      if(typeof refreshUILabels==='function')refreshUILabels();
+      res.innerHTML='Выпало: '+target.icon+' <b>'+target.name+'</b>! (надето)';
+      rtitle.textContent='ПОЗДРАВЛЯЕМ!';
+      rbtn.style.display='block';
+      if(typeof tone==='function')tone(660,1320,0.25,'triangle',0.14);
+    },2750);
+  };
+  rbtn.addEventListener('touchstart',function(e){e.preventDefault();ov.classList.remove('show');},{passive:false});
+  rbtn.addEventListener('click',function(e){e.preventDefault();ov.classList.remove('show');});
+})();
+</script>
 </body>
 </html>
