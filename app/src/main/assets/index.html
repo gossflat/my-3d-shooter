@@ -134,11 +134,9 @@ function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}cat
 
 var ACC_DEFS=[
   {id:'none',name:'Без',icon:'🚫'},
-  {id:'cap',name:'Кепка',icon:'🧢'},
   {id:'tophat',name:'Цилиндр',icon:'🎩'},
   {id:'crown',name:'Корона',icon:'👑'},
   {id:'glasses',name:'Очки',icon:'🕶️'},
-  {id:'phones',name:'Наушники',icon:'🎧'},
   {id:'halo',name:'Нимб',icon:'😇'},
   {id:'bowtie',name:'Бабочка',icon:'🎀'},
   {id:'mustache',name:'Усы',icon:'👨'}
@@ -872,7 +870,7 @@ function spw(){
 function clr(){
   pops.forEach(function(p){S.remove(p);});pops=[];
   obs.forEach(function(o){S.remove(o);});obs=[];
-  lane=1;px=0;py=0;vy=0;jmp=false;sld=false;stm=0;sc=0;pp=0;spd=15;dist=14;ph=0;
+  lane=1;px=0;py=0;vy=0;jmp=false;sld=false;stm=0;sc=0;pp=0;spd=15;window.gameTimer=60;window.gameTimer=60;dist=14;ph=0;
   paused=false;
   document.getElementById('sc').textContent='0';
   document.getElementById('pp').textContent='0';
@@ -949,6 +947,8 @@ function loop(now){
 
     var mult=MULTS[save.multLv-1];
     sc+=spd*dt*2*mult;
+    if(window.gameMode==='timed'){window.gameTimer-=dt;var tb=document.getElementById('timerBox');if(tb)tb.textContent=Math.max(0,Math.ceil(window.gameTimer));if(window.gameTimer<=0){window.endRun(true);return;}}
+    if(window.gameMode==='timed'){window.gameTimer-=dt;var tb=document.getElementById('timerBox');if(tb)tb.textContent=Math.max(0,Math.ceil(window.gameTimer));if(window.gameTimer<=0){window.endRun(true);return;}}
     spd=Math.min(31,15+sc*0.0035);
     document.getElementById('sc').textContent=Math.floor(sc);
 
@@ -1021,14 +1021,7 @@ function loop(now){
         else if(tp==='low')hit=py<0.85&&!sld;
         else if(tp==='high')hit=!sld;
         if(hit){
-          act=false;sfxHit();
-          save.bank+=pp;
-          if(Math.floor(sc)>save.best)save.best=Math.floor(sc);
-          saveGame();refreshUILabels();
-          document.getElementById('fs').textContent=Math.floor(sc);
-          document.getElementById('fp').textContent=pp;
-          document.getElementById('earnedLbl').textContent=pp;
-          document.getElementById('ov').classList.remove('hide');
+          endRun(false);
           break;
         }
       }
@@ -1071,7 +1064,30 @@ window.onAppForeground=function(){
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)window.onAppBackground();else window.onAppForeground();
 });
+var _st=document.createElement("style");_st.textContent="@keyframes crateShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.08)}50%{transform:rotate(12deg) scale(1.08)}75%{transform:rotate(-8deg) scale(1.12)}}@keyframes popIn{0%{transform:scale(0.2);opacity:0}70%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}";document.head.appendChild(_st);
 clr();requestAnimationFrame(loop);
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var po=document.getElementById('pauseOv');
+  if(po && !document.getElementById('exitMenuBtn')){
+    var b=document.createElement('button');
+    b.id='exitMenuBtn';b.className='big red';b.type='button';b.textContent='В МЕНЮ';
+    b.addEventListener('touchstart',function(e){e.preventDefault();window.exitToMenu&&exitToMenu(e);},{passive:false});
+    b.addEventListener('click',function(e){e.preventDefault();window.exitToMenu&&exitToMenu(e);});
+    po.appendChild(b);
+  }
+  var st=document.getElementById('st');
+  if(st && !document.getElementById('modeRow')){
+    var row=document.createElement('div');
+    row.id='modeRow';row.style.cssText='display:flex;gap:8px;margin:8px 0 2px';
+    row.innerHTML='<button class="big alt" id="modeEndBtn" type="button" style="width:130px;font-size:13px">ДО СМЕРТИ</button><button class="big blue" id="modeTimeBtn" type="button" style="width:130px;font-size:13px">60 СЕК</button>';
+    var bs=document.getElementById('bs');
+    st.insertBefore(row,bs);
+    document.getElementById('modeEndBtn').onclick=function(e){window.setMode&&setMode('endless',e);};
+    document.getElementById('modeTimeBtn').onclick=function(e){window.setMode&&setMode('timed',e);};
+  }
+});
 </script>
 </body>
 </html>
