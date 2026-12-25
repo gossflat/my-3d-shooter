@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Banana Sewer Run</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #10201a; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; }
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #10201a; font-family: Arial, sans-serif; }
   canvas { display: block; }
   #vignette {
-    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5;
     background: radial-gradient(circle at center, transparent 55%, rgba(5,15,10,0.75) 100%);
   }
   #hud {
@@ -28,32 +28,48 @@
     text-shadow: 0 3px 0 #9e3b00; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 10;
   }
   #swipeHint {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 600;
     background: rgba(0,0,0,0.5); padding: 6px 14px; border-radius: 14px; pointer-events: none; z-index: 10;
     white-space: nowrap;
   }
   .overlay {
-    position: fixed; inset: 0; background: radial-gradient(circle, rgba(18,42,34,0.9), rgba(5,12,10,0.97));
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle, rgba(18,42,34,0.94), rgba(5,12,10,0.98));
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #fff; z-index: 50; text-align: center; padding: 24px 18px;
+    color: #fff; z-index: 50; text-align: center; padding: 20px;
   }
   .overlay h1 {
-    font-size: 31px; margin-bottom: 12px; color: #FFE135;
-    text-shadow: 0 4px 0 #7a4900, 0 8px 18px rgba(0,0,0,0.6); letter-spacing: 0.5px;
+    font-size: 28px; margin-bottom: 12px; color: #FFE135;
+    text-shadow: 0 4px 0 #7a4900; letter-spacing: 0.5px;
   }
-  .overlay h2 { font-size: 25px; color: #7CFF8A; margin-bottom: 10px; }
-  .overlay p { font-size: 15px; margin-bottom: 14px; line-height: 1.45; max-width: 360px; color: #d8f3dc; }
+  .overlay h2 { font-size: 24px; color: #7CFF8A; margin-bottom: 10px; }
+  .overlay p { font-size: 15px; margin-bottom: 12px; line-height: 1.45; max-width: 340px; color: #d8f3dc; }
   .overlay button {
     padding: 16px 46px; font-size: 22px; font-weight: 900; border: none;
-    border-radius: 18px; background: linear-gradient(180deg, #FFE135, #FFB703);
-    color: #4a2c00; box-shadow: 0 6px 0 #b06d00, 0 10px 20px rgba(0,0,0,0.4);
-    cursor: pointer; text-transform: uppercase; margin-top: 6px;
-    outline: none; -webkit-appearance: none;
+    border-radius: 18px; background: #FFE135;
+    color: #4a2c00; box-shadow: 0 6px 0 #b06d00;
+    cursor: pointer; text-transform: uppercase; margin-top: 10px;
+    outline: none; -webkit-appearance: none; touch-action: manipulation;
   }
   .overlay button:active { transform: translateY(4px); box-shadow: 0 2px 0 #b06d00; }
   .hidden { display: none !important; }
 </style>
+<script>
+  // Мгновенный запуск по кнопке: скрывает экран старта ещё до инициализации 3D
+  window.startGame = function(e) {
+    if (e && e.preventDefault) { try { e.preventDefault(); } catch(err) {} }
+    var so = document.getElementById('startOverlay');
+    if (so) so.classList.add('hidden');
+    var go = document.getElementById('gameOverOverlay');
+    if (go) go.classList.add('hidden');
+    if (typeof window._doStart === 'function') {
+      window._doStart();
+    } else {
+      window._pendingStart = true;
+    }
+  };
+</script>
 </head>
 <body>
 <div id="vignette"></div>
@@ -69,116 +85,80 @@
   <p>Помоги банану с большими ушами убежать по канализации!</p>
   <p>Собирай 💩, уворачивайся от мусорных баков 🗑️ и труб.</p>
   <p><b>Свайпы:</b> влево/вправо — манёвр, вверх — прыжок, вниз — подкат.</p>
-  <button id="startBtn" type="button">В ПУТЬ!</button>
+  <button id="startBtn" type="button" ontouchstart="window.startGame(event); return false;" onclick="window.startGame(event);">В ПУТЬ!</button>
 </div>
 
 <div id="gameOverOverlay" class="overlay hidden">
   <h2>БАНАН ПОЙМАН! 💀</h2>
   <p>Счёт: <b id="finalScore" style="color:#FFE135;font-size:22px">0</b><br>
      Собрано какашек: <b id="finalPoop" style="color:#d4a373;font-size:22px">0</b></p>
-  <button id="restartBtn" type="button">ЕЩЁ РАЗ</button>
+  <button id="restartBtn" type="button" ontouchstart="window.startGame(event); return false;" onclick="window.startGame(event);">ЕЩЁ РАЗ</button>
 </div>
 
 <script src="three.min.js"></script>
 <script>
 (function() {
-  // ===== СЦЕНА И РЕНДЕР =====
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x182c24);
   scene.fog = new THREE.Fog(0x182c24, 20, 68);
 
   const camera = new THREE.PerspectiveCamera(76, window.innerWidth / window.innerHeight, 0.1, 150);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   document.body.appendChild(renderer.domElement);
 
   function isPortrait() { return window.innerHeight >= window.innerWidth; }
   function applyCameraMode() {
-    const aspect = window.innerWidth / window.innerHeight;
-    camera.aspect = aspect;
-    if (isPortrait()) {
-      camera.fov = 78;
-      camera.position.set(0, 5.7, 11.4);
-    } else {
-      camera.fov = 62;
-      camera.position.set(0, 4.4, 7.4);
-    }
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.fov = isPortrait() ? 78 : 62;
     camera.updateProjectionMatrix();
   }
   applyCameraMode();
 
-  // ===== СВЕТ =====
-  const hemi = new THREE.HemisphereLight(0xa8ffd8, 0x1a2e24, 1.0);
-  scene.add(hemi);
-
-  const dirLight = new THREE.DirectionalLight(0xfff3c4, 1.1);
+  // Свет
+  scene.add(new THREE.HemisphereLight(0xa8ffd8, 0x1a2e24, 1.0));
+  const dirLight = new THREE.DirectionalLight(0xfff3c4, 0.9);
   dirLight.position.set(6, 18, 8);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 1024;
-  dirLight.shadow.mapSize.height = 1024;
-  dirLight.shadow.camera.near = 1;
-  dirLight.shadow.camera.far = 55;
-  dirLight.shadow.camera.left = -12;
-  dirLight.shadow.camera.right = 12;
-  dirLight.shadow.camera.top = 12;
-  dirLight.shadow.camera.bottom = -20;
   scene.add(dirLight);
 
-  const frontFill = new THREE.PointLight(0x66ffcc, 0.7, 40);
-  frontFill.position.set(0, 6, 6);
-  scene.add(frontFill);
-
-  // ===== ТЕКСТУРЫ =====
-  function makeCanvasTex(w, h, drawFn, repeatX, repeatY) {
+  // Текстуры
+  function makeCanvasTex(w, h, drawFn, rx, ry) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const ctx = c.getContext('2d');
     drawFn(ctx, w, h);
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    if (repeatX) tex.repeat.set(repeatX, repeatY || repeatX);
+    if (rx) tex.repeat.set(rx, ry || rx);
     return tex;
   }
 
-  const floorTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  const floorTex = makeCanvasTex(128, 128, (ctx, w, h) => {
     ctx.fillStyle = '#2d453a'; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 250; i++) {
       ctx.fillStyle = Math.random() > 0.5 ? 'rgba(20,40,30,0.35)' : 'rgba(80,135,100,0.22)';
-      ctx.fillRect(Math.random()*w, Math.random()*h, 4 + Math.random()*10, 4 + Math.random()*10);
+      ctx.fillRect(Math.random()*w, Math.random()*h, 4, 4);
     }
-    ctx.strokeStyle = '#182720'; ctx.lineWidth = 6;
+    ctx.strokeStyle = '#182720'; ctx.lineWidth = 4;
     ctx.strokeRect(0, 0, w, h);
-    ctx.beginPath(); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
   }, 8, 22);
 
-  const waterTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+  const waterTex = makeCanvasTex(64, 64, (ctx, w, h) => {
     ctx.fillStyle = '#1f9a54'; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 40; i++) {
       ctx.fillStyle = 'rgba(130, 255, 150, 0.25)';
       ctx.beginPath();
-      ctx.arc(Math.random()*w, Math.random()*h, 4 + Math.random()*14, 0, Math.PI*2);
+      ctx.arc(Math.random()*w, Math.random()*h, 4, 0, Math.PI*2);
       ctx.fill();
     }
   }, 3, 10);
 
-  const wallTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  const wallTex = makeCanvasTex(128, 128, (ctx, w, h) => {
     ctx.fillStyle = '#344c43'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#1b2923'; ctx.lineWidth = 4;
+    ctx.strokeStyle = '#1b2923'; ctx.lineWidth = 3;
     for (let y = 0; y < h; y += 32) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      const off = (y / 32) % 2 === 0 ? 0 : 32;
-      for (let x = off; x < w; x += 64) {
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
-      }
-    }
-    for (let i = 0; i < 40; i++) {
-      ctx.fillStyle = 'rgba(45, 130, 80, 0.25)';
-      ctx.fillRect(Math.random()*w, Math.random()*h, 12, 25);
     }
   }, 4, 12);
 
@@ -187,86 +167,71 @@
     for (let x = 0; x < w; x += 16) {
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.fillRect(x, 0, 5, h);
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(x + 5, 0, 4, h);
     }
     ctx.fillStyle = '#ffcc00';
     ctx.fillRect(0, 44, w, 18);
-    ctx.fillStyle = '#111';
-    ctx.font = 'bold 14px Arial';
-    ctx.fillText('SEWER', 34, 58);
   }, 1, 1);
 
-  // ===== ОКРУЖЕНИЕ =====
+  // Окружение
   const LANE_X = [-2.3, 0, 2.3];
   const FLOOR_Y = 0;
   const TRACK_WIDTH = 8.4;
 
-  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85, metalness: 0.1 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_WIDTH, 160), floorMat);
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(TRACK_WIDTH, 160),
+    new THREE.MeshLambertMaterial({ map: floorTex })
+  );
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = -62;
-  floor.receiveShadow = true;
   scene.add(floor);
 
-  const waterMat = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.25, metalness: 0.15, emissive: 0x0e4a22, emissiveIntensity: 0.55 });
+  const waterMat = new THREE.MeshLambertMaterial({ map: waterTex, emissive: 0x0e4a22 });
   [-1, 1].forEach(side => {
     const water = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 160), waterMat);
     water.rotation.x = -Math.PI / 2;
     water.position.set(side * (TRACK_WIDTH / 2 + 3.0), -1.15, -62);
     scene.add(water);
 
-    const curb = new THREE.Mesh(
-      new THREE.BoxGeometry(0.35, 0.7, 160),
-      new THREE.MeshStandardMaterial({ color: 0x3d564b, roughness: 0.9 })
-    );
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.7, 160), new THREE.MeshLambertMaterial({ color: 0x3d564b }));
     curb.position.set(side * (TRACK_WIDTH / 2 + 0.15), 0.15, -62);
     scene.add(curb);
 
-    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9, 160), wallMat);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9, 160), new THREE.MeshLambertMaterial({ map: wallTex }));
     wall.position.set(side * (TRACK_WIDTH / 2 + 5.5), 3.2, -62);
     scene.add(wall);
 
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x556b62, metalness: 0.65, roughness: 0.35 });
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 160, 12), pipeMat);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 160, 8), new THREE.MeshLambertMaterial({ color: 0x556b62 }));
     pipe.rotation.x = Math.PI / 2;
     pipe.position.set(side * (TRACK_WIDTH / 2 + 4.4), 3.8, -62);
     scene.add(pipe);
   });
 
   const arches = [];
-  const archMat = new THREE.MeshStandardMaterial({ color: 0x293d34, roughness: 0.8 });
+  const archMat = new THREE.MeshLambertMaterial({ color: 0x293d34 });
   for (let i = 0; i < 8; i++) {
     const archGroup = new THREE.Group();
     const topBeam = new THREE.Mesh(new THREE.BoxGeometry(TRACK_WIDTH + 2, 0.55, 0.7), archMat);
     topBeam.position.y = 5.4;
     archGroup.add(topBeam);
-
     [-1, 1].forEach(side => {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.4, 0.7), archMat);
       pillar.position.set(side * (TRACK_WIDTH / 2 + 0.6), 2.7, 0);
       archGroup.add(pillar);
-
-      const lamp = new THREE.Mesh(
-        new THREE.SphereGeometry(0.22, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0x88ffbb })
-      );
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), new THREE.MeshBasicMaterial({ color: 0x88ffbb }));
       lamp.position.set(side * (TRACK_WIDTH / 2 + 0.1), 4.5, 0.35);
       archGroup.add(lamp);
     });
-
     archGroup.position.z = -i * 16;
     scene.add(archGroup);
     arches.push(archGroup);
   }
 
-  // ===== БАНАН С БОЛЬШИМИ УШАМИ =====
+  // Банан
   const banana = new THREE.Group();
-  const bananaMat = new THREE.MeshStandardMaterial({ color: 0xFFE135, roughness: 0.35, metalness: 0.05 });
-  const tipMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.7 });
+  const bananaMat = new THREE.MeshLambertMaterial({ color: 0xFFE135 });
+  const tipMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
 
-  const segCount = 15;
+  const segCount = 12;
   for (let i = 0; i <= segCount; i++) {
     const t = i / segCount;
     const angle = (t - 0.5) * Math.PI * 0.85;
@@ -274,32 +239,27 @@
     const py = 0.30 + Math.cos(angle) * 0.58;
     const radius = 0.16 + Math.sin(t * Math.PI) * 0.22;
     const seg = new THREE.Mesh(
-      new THREE.SphereGeometry(radius, 12, 10),
+      new THREE.SphereGeometry(radius, 8, 8),
       (i < 2 || i > segCount - 2) ? tipMat : bananaMat
     );
     seg.position.set(px, py, 0);
-    seg.castShadow = true;
     banana.add(seg);
   }
 
-  const earOuterMat = new THREE.MeshStandardMaterial({ color: 0xFFD21F, roughness: 0.4 });
-  const earInnerMat = new THREE.MeshStandardMaterial({ color: 0xFF8FA3, roughness: 0.5 });
+  const earOuterMat = new THREE.MeshLambertMaterial({ color: 0xFFD21F });
+  const earInnerMat = new THREE.MeshLambertMaterial({ color: 0xFF8FA3 });
 
   [-1, 1].forEach(side => {
     const earGroup = new THREE.Group();
-    const outer = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), earOuterMat);
+    const outer = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), earOuterMat);
     outer.scale.set(0.35, 1.15, 0.85);
-    outer.castShadow = true;
     earGroup.add(outer);
-
-    const inner = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), earInnerMat);
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), earInnerMat);
     inner.scale.set(0.25, 1.0, 0.7);
     inner.position.x = side * 0.08;
     earGroup.add(inner);
-
     earGroup.position.set(side * 0.52, 0.88, 0.05);
     earGroup.rotation.z = side * -0.35;
-    earGroup.rotation.y = side * -0.25;
     earGroup.name = side < 0 ? 'earL' : 'earR';
     banana.add(earGroup);
   });
@@ -307,36 +267,25 @@
   const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
   [-0.17, 0.17].forEach(ex => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), eyeWhiteMat);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), eyeWhiteMat);
     eye.position.set(ex, 0.68, 0.31);
     banana.add(eye);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), pupilMat);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), pupilMat);
     pupil.position.set(ex, 0.68, 0.39);
     banana.add(pupil);
   });
 
-  const blushMat = new THREE.MeshBasicMaterial({ color: 0xFF7B8E });
-  [-0.27, 0.27].forEach(bx => {
-    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), blushMat);
-    blush.position.set(bx, 0.56, 0.30);
-    blush.scale.set(1.2, 0.6, 0.4);
-    banana.add(blush);
-  });
-
-  const legMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xE63946, roughness: 0.4 });
+  const legMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const shoeMat = new THREE.MeshLambertMaterial({ color: 0xE63946 });
   const legs = [];
   [-0.18, 0.18].forEach(lx => {
     const legGroup = new THREE.Group();
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 8), legMat);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 6), legMat);
     leg.position.y = 0.14;
     legGroup.add(leg);
-
     const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.26), shoeMat);
     shoe.position.set(0, 0.05, -0.05);
-    shoe.castShadow = true;
     legGroup.add(shoe);
-
     legGroup.position.set(lx, 0.25, 0.02);
     banana.add(legGroup);
     legs.push(legGroup);
@@ -345,66 +294,37 @@
   banana.position.set(0, FLOOR_Y, 0);
   scene.add(banana);
 
-  // ===== ФАБРИКИ ОБЪЕКТОВ =====
+  // Фабрики объектов
   function createPoop() {
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color: 0x7a3e18, roughness: 0.25, metalness: 0.1 });
-    const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), mat);
+    const mat = new THREE.MeshLambertMaterial({ color: 0x7a3e18 });
+    const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), mat);
     p1.scale.set(1.25, 0.65, 1.25); p1.position.y = 0.16;
-    const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), mat);
+    const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.23, 8, 8), mat);
     p2.scale.set(1.15, 0.7, 1.15); p2.position.set(0.04, 0.40, -0.03);
-    const p3 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 10), mat);
+    const p3 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 8), mat);
     p3.position.set(-0.03, 0.64, 0.02); p3.rotation.z = 0.18;
     g.add(p1, p2, p3);
-
-    [-0.09, 0.09].forEach(ex => {
-      const ew = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      ew.position.set(ex, 0.40, 0.20);
-      g.add(ew);
-      const ep = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-      ep.position.set(ex, 0.40, 0.245);
-      g.add(ep);
-    });
-    g.traverse(m => { if (m.isMesh) m.castShadow = true; });
     return g;
   }
 
   function createTrashBin() {
     const g = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ map: binTex, roughness: 0.45, metalness: 0.45 });
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x4f6359, roughness: 0.35, metalness: 0.75 });
-
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.66, 2.05, 16), bodyMat);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.66, 2.05, 10), new THREE.MeshLambertMaterial({ map: binTex }));
     body.position.y = 1.025;
-    body.castShadow = true;
     g.add(body);
-
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.08, 8, 18), metalMat);
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 2.05;
-    g.add(rim);
-
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.82, 0.16, 16), metalMat);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.82, 0.16, 10), new THREE.MeshLambertMaterial({ color: 0x4f6359 }));
     lid.position.y = 2.14;
-    lid.castShadow = true;
     g.add(lid);
-
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 6, 12, Math.PI), metalMat);
-    handle.position.y = 2.22;
-    g.add(handle);
     return g;
   }
 
   function createLowBarrier() {
     const g = new THREE.Group();
-    const barMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.8 });
-    const grate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.55), barMat);
+    const grate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.55), new THREE.MeshLambertMaterial({ color: 0x8b5a2b }));
     grate.position.y = 0.36;
-    grate.castShadow = true;
     g.add(grate);
-
-    const slimeMat = new THREE.MeshStandardMaterial({ color: 0x4cd964, roughness: 0.3, emissive: 0x154d22 });
-    const slime = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), slimeMat);
+    const slime = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshLambertMaterial({ color: 0x4cd964, emissive: 0x154d22 }));
     slime.scale.set(1.2, 0.45, 0.55);
     slime.position.y = 0.68;
     g.add(slime);
@@ -413,37 +333,22 @@
 
   function createOverheadPipe() {
     const g = new THREE.Group();
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x607d70, metalness: 0.6, roughness: 0.3 });
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.1, 14), pipeMat);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.1, 8), new THREE.MeshLambertMaterial({ color: 0x607d70 }));
     pipe.rotation.z = Math.PI / 2;
     pipe.position.y = 2.15;
-    pipe.castShadow = true;
     g.add(pipe);
-
-    const valve = new THREE.Mesh(
-      new THREE.TorusGeometry(0.3, 0.07, 8, 14),
-      new THREE.MeshStandardMaterial({ color: 0xE63946, metalness: 0.3, roughness: 0.4 })
-    );
-    valve.position.set(0, 2.15, 0.2);
-    g.add(valve);
     return g;
   }
 
-  // ===== ЧАСТИЦЫ И ЗВУК =====
+  // Частицы и звук
   const particles = [];
   const particleGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
   function burst(pos, colorHex, count) {
-    for (let i = 0; i < (count || 10); i++) {
+    for (let i = 0; i < (count || 8); i++) {
       const m = new THREE.Mesh(particleGeo, new THREE.MeshBasicMaterial({ color: colorHex }));
       m.position.copy(pos);
       scene.add(m);
-      particles.push({
-        mesh: m,
-        vx: (Math.random() - 0.5) * 6,
-        vy: Math.random() * 5 + 1.5,
-        vz: (Math.random() - 0.5) * 6,
-        life: 0.5
-      });
+      particles.push({ mesh: m, vx: (Math.random()-0.5)*6, vy: Math.random()*5+1.5, vz: (Math.random()-0.5)*6, life: 0.45 });
     }
   }
 
@@ -464,18 +369,9 @@
       osc.stop(audioCtx.currentTime + dur);
     } catch (e) {}
   }
-  function sfxJump() { playTone(360, 0.16, 'square', 0.09); setTimeout(() => playTone(540, 0.12, 'square', 0.08), 60); }
-  function sfxSlide() { playTone(190, 0.18, 'sawtooth', 0.08); }
-  function sfxPoop() { playTone(740, 0.09, 'triangle', 0.12); setTimeout(() => playTone(980, 0.11, 'triangle', 0.1), 55); }
-  function sfxHit() { playTone(130, 0.4, 'sawtooth', 0.18); setTimeout(() => playTone(85, 0.45, 'sawtooth', 0.18), 100); }
 
-  // ===== ИГРОВЫЕ ПЕРЕМЕННЫЕ =====
-  const player = {
-    lane: 1, x: 0, y: FLOOR_Y, vy: 0,
-    jumping: false, sliding: false, slideTimer: 0,
-    score: 0, poopCount: 0, speed: 16.5, runPhase: 0
-  };
-
+  // Игрок
+  const player = { lane: 1, x: 0, y: FLOOR_Y, vy: 0, jumping: false, sliding: false, slideTimer: 0, score: 0, poopCount: 0, speed: 16.5, runPhase: 0 };
   let gameActive = false;
   let poopItems = [];
   let obstacles = [];
@@ -487,25 +383,21 @@
   const comboEl = document.getElementById('comboText');
 
   function updateHUD() {
-    scoreEl.textContent = Math.floor(player.score);
-    poopEl.textContent = player.poopCount;
+    if (scoreEl) scoreEl.textContent = Math.floor(player.score);
+    if (poopEl) poopEl.textContent = player.poopCount;
   }
 
   function showCombo(msg) {
+    if (!comboEl) return;
     comboEl.textContent = msg;
     comboEl.style.opacity = '1';
     clearTimeout(showCombo._t);
     showCombo._t = setTimeout(() => { comboEl.style.opacity = '0'; }, 650);
   }
 
-  // ===== УПРАВЛЕНИЕ =====
   function moveLane(dir) {
     if (!gameActive) return;
-    const next = Math.max(0, Math.min(2, player.lane + dir));
-    if (next !== player.lane) {
-      player.lane = next;
-      playTone(300 + next * 40, 0.07, 'sine', 0.07);
-    }
+    player.lane = Math.max(0, Math.min(2, player.lane + dir));
   }
 
   function doJump() {
@@ -513,8 +405,7 @@
     player.jumping = true;
     player.sliding = false;
     player.vy = 11.8;
-    sfxJump();
-    burst(new THREE.Vector3(player.x, 0.15, 0), 0x7bffb2, 6);
+    playTone(420, 0.14, 'square', 0.1);
   }
 
   function doSlide() {
@@ -522,9 +413,10 @@
     if (player.jumping) player.vy = -14;
     player.sliding = true;
     player.slideTimer = 0.62;
-    sfxSlide();
+    playTone(190, 0.16, 'sawtooth', 0.08);
   }
 
+  // Свайпы
   let touchStartX = 0, touchStartY = 0, swipeHandled = false;
   const SWIPE_DIST = 28;
 
@@ -544,12 +436,9 @@
     const dy = t.clientY - touchStartY;
     if (Math.abs(dx) > SWIPE_DIST || Math.abs(dy) > SWIPE_DIST) {
       swipeHandled = true;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        moveLane(dx > 0 ? 1 : -1);
-      } else {
-        if (dy < 0) doJump();
-        else doSlide();
-      }
+      if (Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+      else if (dy < 0) doJump();
+      else doSlide();
     }
   }, { passive: true });
 
@@ -561,7 +450,6 @@
     else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') doSlide();
   });
 
-  // ===== СПАВН =====
   function spawnRow() {
     const z = -80;
     const pattern = Math.floor(Math.random() * 5);
@@ -569,14 +457,9 @@
     if (Math.random() < 0.8) {
       const pLane = Math.floor(Math.random() * 3);
       const arc = Math.random() < 0.35;
-      const count = 5;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < 5; i++) {
         const item = createPoop();
-        item.position.set(
-          LANE_X[pLane],
-          arc ? 0.55 + Math.sin((i / (count - 1)) * Math.PI) * 1.5 : 0.55,
-          z - i * 2.2
-        );
+        item.position.set(LANE_X[pLane], arc ? 0.55 + Math.sin((i / 4) * Math.PI) * 1.5 : 0.55, z - i * 2.2);
         item.userData.baseY = item.position.y;
         scene.add(item);
         poopItems.push(item);
@@ -584,21 +467,18 @@
     }
 
     if (pattern === 0) {
-      const lane = Math.floor(Math.random() * 3);
       const bin = createTrashBin();
-      bin.position.set(LANE_X[lane], 0, z);
+      bin.position.set(LANE_X[Math.floor(Math.random() * 3)], 0, z);
       bin.userData.type = 'tall';
-      scene.add(bin);
-      obstacles.push(bin);
+      scene.add(bin); obstacles.push(bin);
     } else if (pattern === 1) {
-      const freeLane = Math.floor(Math.random() * 3);
+      const free = Math.floor(Math.random() * 3);
       for (let l = 0; l < 3; l++) {
-        if (l === freeLane) continue;
+        if (l === free) continue;
         const bin = createTrashBin();
         bin.position.set(LANE_X[l], 0, z);
         bin.userData.type = 'tall';
-        scene.add(bin);
-        obstacles.push(bin);
+        scene.add(bin); obstacles.push(bin);
       }
     } else if (pattern === 2) {
       const lanes = Math.random() < 0.5 ? [Math.floor(Math.random() * 3)] : [0, 1, 2];
@@ -606,8 +486,7 @@
         const bar = createLowBarrier();
         bar.position.set(LANE_X[l], 0, z);
         bar.userData.type = 'low';
-        scene.add(bar);
-        obstacles.push(bar);
+        scene.add(bar); obstacles.push(bar);
       });
     } else if (pattern === 3) {
       const lanes = Math.random() < 0.55 ? [0, 1, 2] : [Math.floor(Math.random() * 3)];
@@ -615,8 +494,7 @@
         const pipe = createOverheadPipe();
         pipe.position.set(LANE_X[l], 0, z);
         pipe.userData.type = 'high';
-        scene.add(pipe);
-        obstacles.push(pipe);
+        scene.add(pipe); obstacles.push(pipe);
       });
     } else {
       const binLane = Math.floor(Math.random() * 3);
@@ -624,18 +502,14 @@
       const bin = createTrashBin();
       bin.position.set(LANE_X[binLane], 0, z);
       bin.userData.type = 'tall';
-      scene.add(bin);
-      obstacles.push(bin);
-
+      scene.add(bin); obstacles.push(bin);
       const pipe = createOverheadPipe();
       pipe.position.set(LANE_X[pipeLane], 0, z - 6);
       pipe.userData.type = 'high';
-      scene.add(pipe);
-      obstacles.push(pipe);
+      scene.add(pipe); obstacles.push(pipe);
     }
   }
 
-  // ===== СТАРТ / КОНЕЦ =====
   function clearLevel() {
     poopItems.forEach(p => scene.remove(p));
     poopItems = [];
@@ -644,68 +518,38 @@
     particles.forEach(p => scene.remove(p.mesh));
     particles = [];
 
-    player.lane = 1;
-    player.x = 0;
-    player.y = FLOOR_Y;
-    player.vy = 0;
-    player.jumping = false;
-    player.sliding = false;
-    player.slideTimer = 0;
-    player.score = 0;
-    player.poopCount = 0;
-    player.speed = 16.5;
-    player.runPhase = 0;
-    spawnDist = 18;
-    elapsed = 0;
-
+    player.lane = 1; player.x = 0; player.y = FLOOR_Y; player.vy = 0;
+    player.jumping = false; player.sliding = false; player.slideTimer = 0;
+    player.score = 0; player.poopCount = 0; player.speed = 16.5; player.runPhase = 0;
+    spawnDist = 18; elapsed = 0;
     banana.rotation.set(0, 0, 0);
     banana.scale.set(1, 1, 1);
     updateHUD();
   }
 
-  function startGame(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    try {
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (err) {}
-    clearLevel();
-    gameActive = true;
-    document.getElementById('startOverlay').classList.add('hidden');
-    document.getElementById('gameOverOverlay').classList.add('hidden');
-  }
-
   function gameOver() {
     gameActive = false;
-    sfxHit();
-    burst(new THREE.Vector3(player.x, 1.0, 0), 0xFFE135, 18);
-    document.getElementById('finalScore').textContent = Math.floor(player.score);
-    document.getElementById('finalPoop').textContent = player.poopCount;
-    document.getElementById('gameOverOverlay').classList.remove('hidden');
+    playTone(130, 0.4, 'sawtooth', 0.18);
+    burst(new THREE.Vector3(player.x, 1.0, 0), 0xFFE135, 14);
+    const fs = document.getElementById('finalScore');
+    const fp = document.getElementById('finalPoop');
+    if (fs) fs.textContent = Math.floor(player.score);
+    if (fp) fp.textContent = player.poopCount;
+    const go = document.getElementById('gameOverOverlay');
+    if (go) go.classList.remove('hidden');
   }
 
-  // Надёжная привязка кнопок (touchstart + pointerdown + click)
-  function bindButton(id, fn) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    let handled = false;
-    const trigger = (e) => {
-      if (e && e.preventDefault) e.preventDefault();
-      if (handled) return;
-      handled = true;
-      setTimeout(() => { handled = false; }, 250);
-      fn(e);
-    };
-    el.addEventListener('touchstart', trigger, { passive: false });
-    el.addEventListener('pointerdown', trigger, { passive: false });
-    el.addEventListener('click', trigger, { passive: false });
+  // Подключаем запуск после инициализации 3D
+  window._doStart = function() {
+    clearLevel();
+    gameActive = true;
+  };
+  if (window._pendingStart) {
+    window._pendingStart = false;
+    window._doStart();
   }
 
-  bindButton('startBtn', startGame);
-  bindButton('restartBtn', startGame);
-
-  // ===== ИГРОВОЙ ЦИКЛ =====
   let lastTime = performance.now();
-
   function animate(now) {
     requestAnimationFrame(animate);
     const dt = Math.min((now - lastTime) / 1000, 0.045);
@@ -717,13 +561,11 @@
         if (a.position.z > 14) a.position.z -= 16 * arches.length;
       }
     });
-
     waterTex.offset.y -= dt * (gameActive ? 0.9 : 0.2);
 
     const portrait = isPortrait();
     const baseCamY = portrait ? 5.7 : 4.3;
     const baseCamZ = portrait ? 11.4 : 7.4;
-    const camFollowX = portrait ? 0.35 : 0.48;
 
     if (gameActive) {
       elapsed += dt;
@@ -737,14 +579,8 @@
       if (player.jumping) {
         player.vy -= 31 * dt;
         player.y += player.vy * dt;
-        if (player.y <= FLOOR_Y) {
-          player.y = FLOOR_Y;
-          player.vy = 0;
-          player.jumping = false;
-          burst(new THREE.Vector3(player.x, 0.12, 0), 0x7bffb2, 5);
-        }
+        if (player.y <= FLOOR_Y) { player.y = FLOOR_Y; player.vy = 0; player.jumping = false; }
       }
-
       if (player.sliding) {
         player.slideTimer -= dt;
         if (player.slideTimer <= 0) player.sliding = false;
@@ -759,13 +595,11 @@
         banana.position.y = 0.32;
       } else if (player.jumping) {
         banana.rotation.x = -0.25;
-        banana.rotation.z = Math.sin(now * 0.01) * 0.15;
         banana.scale.set(1, 1, 1);
       } else {
         banana.rotation.x = -0.08;
         banana.rotation.z = (targetX - player.x) * -0.22;
         banana.position.y += Math.abs(Math.sin(player.runPhase)) * 0.14;
-        banana.scale.set(1, 1 + Math.sin(player.runPhase * 2) * 0.04, 1);
       }
 
       legs[0].rotation.x = Math.sin(player.runPhase) * 0.85;
@@ -778,90 +612,56 @@
         earR.rotation.z = -0.35 - flap;
       }
 
-      camera.position.x += (player.x * camFollowX - camera.position.x) * Math.min(1, dt * 7);
-      const targetCamY = baseCamY + (player.jumping ? player.y * 0.25 : 0);
-      camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 8);
+      camera.position.x += (player.x * 0.35 - camera.position.x) * Math.min(1, dt * 7);
+      camera.position.y += ((baseCamY + (player.jumping ? player.y * 0.25 : 0)) - camera.position.y) * Math.min(1, dt * 8);
       camera.position.z += (baseCamZ - camera.position.z) * Math.min(1, dt * 8);
-      camera.lookAt(player.x * (portrait ? 0.28 : 0.4), 1.4 + player.y * 0.3, portrait ? -7.5 : -9);
+      camera.lookAt(player.x * 0.28, 1.4 + player.y * 0.3, portrait ? -7.5 : -9);
 
       spawnDist += player.speed * dt;
-      if (spawnDist >= 11.5) {
-        spawnDist = 0;
-        spawnRow();
-      }
+      if (spawnDist >= 11.5) { spawnDist = 0; spawnRow(); }
 
       for (let i = poopItems.length - 1; i >= 0; i--) {
         const p = poopItems[i];
         p.position.z += player.speed * dt;
         p.rotation.y += dt * 3.2;
         p.position.y = p.userData.baseY + Math.sin(now * 0.006 + p.position.z) * 0.12;
-
-        const dz = Math.abs(p.position.z);
-        const dx = Math.abs(p.position.x - player.x);
-        const dy = Math.abs((p.position.y - 0.4) - (player.y + 0.55));
-        if (dz < 1.0 && dx < 0.95 && dy < 1.25) {
+        if (Math.abs(p.position.z) < 1.0 && Math.abs(p.position.x - player.x) < 0.95 && Math.abs((p.position.y - 0.4) - (player.y + 0.55)) < 1.25) {
           player.poopCount++;
           player.score += 25;
-          sfxPoop();
-          burst(p.position.clone(), 0x9c5221, 8);
+          playTone(800, 0.1, 'triangle', 0.12);
+          burst(p.position.clone(), 0x9c5221, 6);
           showCombo('+25 💩');
-          scene.remove(p);
-          poopItems.splice(i, 1);
-          updateHUD();
+          scene.remove(p); poopItems.splice(i, 1); updateHUD();
           continue;
         }
-        if (p.position.z > 14) {
-          scene.remove(p);
-          poopItems.splice(i, 1);
-        }
+        if (p.position.z > 14) { scene.remove(p); poopItems.splice(i, 1); }
       }
 
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const o = obstacles[i];
         o.position.z += player.speed * dt;
-        if (o.position.z > 14) {
-          scene.remove(o);
-          obstacles.splice(i, 1);
-          continue;
-        }
-
-        if (Math.abs(o.position.z) < 0.92) {
-          const dx = Math.abs(o.position.x - player.x);
-          if (dx < 1.05) {
-            const type = o.userData.type;
-            let hit = false;
-            if (type === 'tall') hit = true;
-            else if (type === 'low') hit = player.y < 0.85 && !player.sliding;
-            else if (type === 'high') hit = !player.sliding;
-
-            if (hit) {
-              gameOver();
-              break;
-            }
-          }
+        if (o.position.z > 14) { scene.remove(o); obstacles.splice(i, 1); continue; }
+        if (Math.abs(o.position.z) < 0.92 && Math.abs(o.position.x - player.x) < 1.05) {
+          const type = o.userData.type;
+          let hit = false;
+          if (type === 'tall') hit = true;
+          else if (type === 'low') hit = player.y < 0.85 && !player.sliding;
+          else if (type === 'high') hit = !player.sliding;
+          if (hit) { gameOver(); break; }
         }
       }
     } else {
       banana.rotation.y = Math.sin(now * 0.002) * 0.25;
-      legs[0].rotation.x = 0;
-      legs[1].rotation.x = 0;
+      legs[0].rotation.x = 0; legs[1].rotation.x = 0;
       camera.position.set(0, baseCamY, baseCamZ);
       camera.lookAt(0, 1.4, portrait ? -7.5 : -9);
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.life -= dt;
-      p.vy -= 13 * dt;
-      p.mesh.position.x += p.vx * dt;
-      p.mesh.position.y += p.vy * dt;
-      p.mesh.position.z += p.vz * dt;
-      p.mesh.rotation.x += dt * 6;
-      p.mesh.rotation.y += dt * 5;
-      if (p.life <= 0) {
-        scene.remove(p.mesh);
-        particles.splice(i, 1);
-      }
+      p.life -= dt; p.vy -= 13 * dt;
+      p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+      if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
     }
 
     renderer.render(scene, camera);
