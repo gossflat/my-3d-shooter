@@ -70,7 +70,7 @@ p{font-size:13px;color:#cfe8d8;margin-bottom:6px;max-width:360px}
   <button class="btn blue" id="joinBtn" type="button" ontouchstart="joinGame(event);return false" onclick="joinGame(event)">🔍 НАЙТИ ИГРУ (АВТО)</button>
   <button class="btn red" type="button" onclick="location.href='index.html'">⬅ ГЛАВНОЕ МЕНЮ</button>
   <div id="statusTxt"></div>
-  <div style="position:fixed;bottom:4px;right:8px;color:#7CFF8A;font-size:11px">v19.0</div>
+  <div style="position:fixed;bottom:4px;right:8px;color:#7CFF8A;font-size:11px">v22.0</div>
 </div>
 
 <div id="waitOv" class="ov hide">
@@ -99,7 +99,7 @@ p{font-size:13px;color:#cfe8d8;margin-bottom:6px;max-width:360px}
 <script>
 window.onerror=function(m,s,l,c){var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent+='ERR: '+m+' @'+l+':'+c+'\n';}};
 </script>
-<script src="characters.js"></script><script src="three.min.js"></script>
+<script src="three.min.js"></script><script src="characters.js"></script>
 <script>
 var LM=function(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0})};
 var BM=function(c,op){return new THREE.MeshBasicMaterial({color:c,transparent:op!==undefined,opacity:op===undefined?1:op})};
@@ -1108,6 +1108,31 @@ window.addEventListener('DOMContentLoaded',function(){
     }
   }
 });
+</script>
+<script>
+(function(){
+  if(window.CHARS){ try{CHARS=window.CHARS;}catch(e){} }
+  if(window.createCharacterDetail){ try{createCharacter=window.createCharacterDetail;}catch(e){} }
+  setTimeout(function(){
+    if(typeof buildCharGrid==='function'){try{buildCharGrid();}catch(e){}}
+    if(typeof localCharMesh!=='undefined'&&localCharMesh){
+      try{
+        var p=localCharMesh.position.clone();
+        S.remove(localCharMesh);
+        localCharMesh=createCharacter(typeof myChar!=='undefined'?myChar:0);
+        localCharMesh.position.copy(p);S.add(localCharMesh);
+      }catch(e){}
+    }
+    if(typeof remoteCharMesh!=='undefined'&&remoteCharMesh){
+      try{
+        var rp=remoteCharMesh.position.clone();
+        S.remove(remoteCharMesh);
+        remoteCharMesh=createCharacter(typeof remoteChar!=='undefined'?remoteChar:1);
+        remoteCharMesh.position.copy(rp);S.add(remoteCharMesh);
+      }catch(e){}
+    }
+  },250);
+})();
 </script>
 </body>
 </html>

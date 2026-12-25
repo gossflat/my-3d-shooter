@@ -117,7 +117,7 @@ button.blue{background:linear-gradient(180deg,#6bc2ff,#2f8fe0);color:#062440;box
     <div class="acc-grid" id="accGrid"></div>
   </div>
 </div>
-<script src="characters.js"></script><script src="three.min.js"></script>
+<script src="three.min.js"></script><script src="characters.js"></script>
 <script>
 window.onerror=function(m){document.getElementById('err').textContent='Ошибка: '+m};
 var act=false,paused=false,sc=0,pp=0,spd=15,lane=1,px=0,py=0,vy=0,jmp=false,sld=false,stm=0,dist=14,ph=0,lt=0,blinkT=2.5,blinkCur=0;
@@ -947,7 +947,7 @@ function loop(now){
 
     var mult=MULTS[save.multLv-1];
     sc+=spd*dt*2*mult;
-    spd=Math.min(24,15+totalDist*0.0011);
+    spd=Math.min(24,15+sc*0.0018);
     document.getElementById('sc').textContent=Math.floor(sc);
 
     px+=(LX[lane]-px)*Math.min(1,dt*15);
@@ -1258,7 +1258,7 @@ clr();requestAnimationFrame(loop);
   else initV17UI();
 })();
 </script>
-<div id="verMark" style="position:fixed;bottom:2px;right:6px;font-size:11px;color:#7CFF8A;z-index:99;pointer-events:none">v17.2</div>
+<div id="verMark" style="position:fixed;bottom:2px;right:6px;font-size:11px;color:#7CFF8A;z-index:99;pointer-events:none">v22.0</div>
 <script>
 (function(){
   function clean(){

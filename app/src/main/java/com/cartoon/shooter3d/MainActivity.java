@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(0xFF10201A);
         webView.addJavascriptInterface(new LanBridge(), "Android");
         webView.clearCache(true);
-        webView.loadUrl("file:///android_asset/index.html?v=190");
+        webView.loadUrl("file:///android_asset/index.html?v=220");
         setContentView(webView);
     }
 
