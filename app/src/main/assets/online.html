@@ -321,6 +321,8 @@ function createCharacter(idx){
   g.userData.legs=legs;g.userData.arms=arms;g.userData.charId=idx;
   return g;
 }
+var geoP1=new THREE.SphereGeometry(0.26,7,6),geoP2=new THREE.TorusGeometry(0.16,0.08,5,10);
+var matPoop=LM(0x6b3915),matPoopD=LM(0x4a250c),mWhite=BM(0xffffff),mBlack=BM(0x111111);
 function mkPoop(){
   var g=new THREE.Group();
   var b1=new THREE.Mesh(geoP1,matPoop);b1.scale.set(1.2,0.55,1.2);b1.position.y=0.14;g.add(b1);
@@ -819,12 +821,12 @@ function loop(now){
     // Обновление моделей
     if(localCharMesh){
       localCharMesh.position.set(me.x,me.y,0);
-      localCharMesh.rotation.y=0;
+      localCharMesh.rotation.y=Math.PI;
       var legs=localCharMesh.userData.legs,arms=localCharMesh.userData.arms;
       if(legs&&myAlive){legs[0].rotation.x=Math.sin(runPh)*0.85;legs[1].rotation.x=-Math.sin(runPh)*0.85;}
       if(arms&&myAlive){arms[0].rotation.x=-Math.sin(runPh)*0.65;arms[1].rotation.x=Math.sin(runPh)*0.65;}
-      if(me.sld){localCharMesh.rotation.x=-1.0;localCharMesh.scale.set(1.05,0.55,1.1);}
-      else if(me.jmp){localCharMesh.rotation.x=-0.18;localCharMesh.scale.set(1,1,1);}
+      if(me.sld){localCharMesh.rotation.x=1.0;localCharMesh.scale.set(1.05,0.55,1.1);}
+      else if(me.jmp){localCharMesh.rotation.x=0.18;localCharMesh.scale.set(1,1,1);}
       else{localCharMesh.rotation.x=-0.04;localCharMesh.scale.set(1,1,1);}
     }
     if(remoteCharMesh){
@@ -832,12 +834,12 @@ function loop(now){
         S.remove(remoteCharMesh);remoteCharMesh=createCharacter(op.char);S.add(remoteCharMesh);remoteChar=op.char;updateHUD();
       }
       remoteCharMesh.position.set(op.x,op.y,0);
-      remoteCharMesh.rotation.y=0;
+      remoteCharMesh.rotation.y=Math.PI;
       var rl=remoteCharMesh.userData.legs,ra=remoteCharMesh.userData.arms;
       var rph=now*0.015;
       if(rl&&op.alive){rl[0].rotation.x=Math.sin(rph)*0.8;rl[1].rotation.x=-Math.sin(rph)*0.8;}
       if(ra&&op.alive){ra[0].rotation.x=-Math.sin(rph)*0.6;ra[1].rotation.x=Math.sin(rph)*0.6;}
-      remoteCharMesh.rotation.x=op.sld?-1.0:(op.jmp?-0.18:-0.04);
+      remoteCharMesh.rotation.x=op.sld?1.0:(op.jmp?0.18:0.04);
       remoteCharMesh.scale.set(1,op.sld?0.55:1,1);
       remoteCharMesh.visible=op.alive;
     }
@@ -1035,6 +1037,48 @@ requestAnimationFrame(loop);
     if(previewChar){previewScene.remove(previewChar);previewChar=createCharacter(id);previewScene.add(previewChar);}
   };
   setTimeout(initPreview,300);
+})();
+</script>
+<script>
+(function(){
+  // Убедимся, что в endOv есть кнопка В МЕНЮ
+  function ensureEndMenuBtn(){
+    var endOv=document.getElementById('endOv');
+    if(endOv && !document.getElementById('endMenuBtn')){
+      var b=document.createElement('button');
+      b.id='endMenuBtn';b.className='btn red';b.type='button';b.textContent='В МЕНЮ';
+      b.addEventListener('touchstart',function(e){e.preventDefault();window.exitToMenu&&exitToMenu(e);},{passive:false});
+      b.addEventListener('click',function(e){e.preventDefault();window.exitToMenu&&exitToMenu(e);});
+      endOv.appendChild(b);
+    }
+  }
+  setTimeout(ensureEndMenuBtn,200);
+
+  // Клиент: при своей смерти сразу шлём 'dead' и показываем итог
+  var _origMsg=window.onNetMessage;
+  window.onNetMessage=function(str){
+    var m;try{m=JSON.parse(str);}catch(e){return;}
+    if(m.t==='dead' && netRole==='host' && gameActive){
+      if(matchMode==='survive') endMatchHost(myAlive?'host':'client');
+      return;
+    }
+    if(_origMsg)_origMsg(str);
+  };
+
+  // Перехватываем смерть клиента в цикле через отслеживание myAlive
+  var wasAlive=true;
+  setInterval(function(){
+    if(!gameActive)return;
+    if(wasAlive && !myAlive && matchMode==='survive'){
+      if(netRole==='client'){
+        try{sendNet({t:'dead'});}catch(e){}
+        setTimeout(function(){
+          if(gameActive) endMatchClient('host',opScore,myScore,opPoop,myPoop,matchBet);
+        },350);
+      }
+    }
+    wasAlive=myAlive;
+  },120);
 })();
 </script>
 </body>

@@ -72,14 +72,14 @@ button.blue{background:linear-gradient(180deg,#6bc2ff,#2f8fe0);color:#062440;box
   <p>Настоящий банан с человеческими ушами бежит по кирпичному коллектору!</p>
   <p>Рекорд: <b id="bestStart" style="color:#FFE135">0</b></p>
   <button class="big" id="bs" type="button" ontouchstart="go(event);return false" onclick="go(event)">В ПУТЬ!</button>
-  <button class="big alt" type="button" ontouchstart="openShop(event);return false" onclick="openShop(event)">МАГАЗИН 🛒</button>
+  <button class="big alt" type="button" ontouchstart="openShop(event);return false" onclick="openShop(event)">МАГАЗИН 🛒</button><button class="big blue" type="button" ontouchstart="exitToMenu(event);return false" onclick="exitToMenu(event)">В МЕНЮ</button>
 </div>
 
 <div id="pauseOv" class="ov hide">
   <h1>ПАУЗА</h1>
   <p>Счёт: <b id="pauseScore" style="color:#FFE135">0</b> • 💩 <b id="pausePoop" style="color:#d4a373">0</b></p>
   <button class="big" type="button" ontouchstart="togglePause(event);return false" onclick="togglePause(event)">ПРОДОЛЖИТЬ</button>
-  <button class="big alt" type="button" ontouchstart="openShop(event);return false" onclick="openShop(event)">МАГАЗИН 🛒</button>
+  <button class="big alt" type="button" ontouchstart="openShop(event);return false" onclick="openShop(event)">МАГАЗИН 🛒</button><button class="big blue" type="button" ontouchstart="exitToMenu(event);return false" onclick="exitToMenu(event)">В МЕНЮ</button>
   <button class="big blue" type="button" ontouchstart="restartFromPause(event);return false" onclick="restartFromPause(event)">ЗАНОВО</button>
 </div>
 
@@ -88,7 +88,7 @@ button.blue{background:linear-gradient(180deg,#6bc2ff,#2f8fe0);color:#062440;box
   <p>Счёт: <b id="fs" style="color:#FFE135;font-size:22px">0</b> • 💩 <b id="fp" style="color:#d4a373;font-size:22px">0</b></p>
   <p style="font-size:13px;color:#9fd8b8">Собрано в банк: +<span id="earnedLbl">0</span> 💩</p>
   <button class="big" type="button" ontouchstart="go(event);return false" onclick="go(event)">ЕЩЁ РАЗ</button>
-  <button class="big alt" type="button" ontouchstart="openShop(event);return false" onclick="openShop(event)">МАГАЗИН 🛒</button>
+  <button class="big alt" type="button" ontouchstart="openShop(event);return false" onclick="openShop(event)">МАГАЗИН 🛒</button><button class="big blue" type="button" ontouchstart="exitToMenu(event);return false" onclick="exitToMenu(event)">В МЕНЮ</button>
 </div>
 
 <div id="shopOv" class="ov hide">
