@@ -18,17 +18,16 @@ public class MainActivity extends Activity {
     private BufferedReader in;
     private BufferedWriter out;
     private volatile boolean running = false;
-
     private DatagramSocket udpResponder;
     private volatile boolean udpHostRunning = false;
     private DatagramSocket udpDiscover;
     private volatile boolean discovering = false;
-
     private static final int TCP_PORT = 8080;
     private static final int UDP_PORT = 8888;
     private static final String DISCOVER_MSG = "DISCOVER_POOP_RACE_3D";
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         WebSettings s = webView.getSettings();
@@ -43,7 +42,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(0xFF10201A);
         webView.addJavascriptInterface(new LanBridge(), "Android");
         webView.clearCache(true);
-        webView.loadUrl("file:///android_asset/index.html?v=220");
+        webView.loadUrl("file:///android_asset/index.html?v=230");
         setContentView(webView);
     }
 
@@ -93,24 +92,17 @@ public class MainActivity extends Activity {
         try { if (serverSocket != null) serverSocket.close(); } catch (Exception ignored) {}
         in = null; out = null; peerSocket = null; serverSocket = null;
     }
-
     private void closeUdpHost() {
         udpHostRunning = false;
         try { if (udpResponder != null) udpResponder.close(); } catch (Exception ignored) {}
         udpResponder = null;
     }
-
     private void closeDiscovery() {
         discovering = false;
         try { if (udpDiscover != null) udpDiscover.close(); } catch (Exception ignored) {}
         udpDiscover = null;
     }
-
-    private void closeAll() {
-        closeTcp();
-        closeUdpHost();
-        closeDiscovery();
-    }
+    private void closeAll() { closeTcp(); closeUdpHost(); closeDiscovery(); }
 
     private void startReadLoop() {
         new Thread(() -> {
@@ -239,7 +231,7 @@ public class MainActivity extends Activity {
                     running = true;
                     peerSocket = new Socket();
                     String cip = ip.trim();
-                    int ci = cip.indexOf(":");
+                    int ci = cip.indexOf(':');
                     if (ci > 0) cip = cip.substring(0, ci);
                     peerSocket.connect(new InetSocketAddress(cip, TCP_PORT), 4500);
                     in = new BufferedReader(new InputStreamReader(peerSocket.getInputStream(), "UTF-8"));
@@ -273,7 +265,19 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onPause() {
+    @Override
+    public void onBackPressed() {
+        if (webView != null) {
+            webView.evaluateJavascript("(window.onBackPressed && window.onBackPressed()) ? 'exit' : 'handled'", value -> {
+                if (value != null && value.contains("exit")) MainActivity.super.onBackPressed();
+            });
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onPause() {
         super.onPause();
         if (webView != null) {
             webView.evaluateJavascript("window.onAppBackground && window.onAppBackground();", null);
@@ -281,7 +285,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onResume() {
+    @Override
+    protected void onResume() {
         super.onResume();
         if (webView != null) {
             webView.onResume();
@@ -289,9 +294,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         closeAll();
-        if (webView != null) { webView.destroy(); webView = null; }
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 }
